@@ -1,0 +1,715 @@
+/* Mobile skin for paraglidingforum.com. All rules are scoped to html.pgfm. */
+
+html.pgfm {
+  --bg: #e9eef2;
+  --surface: #ffffff;
+  --sunken: #f2f5f7;
+  --line: #cfd8df;
+  --text: #17212b;
+  --muted: #55636f;
+  --accent: #00618f;
+  --signal: #b8480f;
+  --alert: #c81e1e;
+  --bar: 58px;
+  --head: 50px;
+  --side: max(12px, (100vw - 736px) / 2);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Keeps linked posts clear of the sticky header. Their anchor sits 11px inside the card. */
+  scroll-padding-top: calc(var(--head) + env(safe-area-inset-top, 0px) + 19px);
+}
+
+/* The full template has fixed light colours, so it stays light. */
+@media (prefers-color-scheme: dark) {
+  html.pgfm:not(.pgfm-full) {
+    --bg: #0f151b;
+    --surface: #1a232c;
+    --sunken: #222d37;
+    --line: #34424e;
+    --text: #e4eaef;
+    --muted: #a0aeb9;
+    --accent: #7cc4ea;
+    --signal: #f2a071;
+    --alert: #ff8078;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- base ---------- */
+
+html.pgfm body {
+  margin: 0;
+  padding: 0 var(--side) calc(var(--bar) + env(safe-area-inset-bottom, 0px) + 16px);
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+html.pgfm *,
+html.pgfm *::before { box-sizing: border-box; }
+
+html.pgfm [hidden] { display: none !important; }
+
+html.pgfm :is(p, td, th, font, span, div, b, strong, input, select, textarea, button) { font-family: inherit; }
+
+html.pgfm a:where(:link, :visited, :active, :hover) { color: var(--accent); }
+
+html.pgfm :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+html.pgfm img { max-width: 100%; }
+html.pgfm .postbody img { height: auto; }
+html.pgfm :is(iframe, video, object, embed) { max-width: 100%; }
+html.pgfm :is(.pgfm-body, .postbody) iframe { aspect-ratio: 16 / 9; height: auto; width: 100%; }
+
+/* 16px keeps iOS from zooming into a focused field. */
+html.pgfm :is(input, select, textarea) { max-width: 100%; font-size: 16px; }
+
+html.pgfm :is(input:not([type]), input[type="text"], input[type="password"], select, textarea) {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+html.pgfm input:is([type="checkbox"], [type="radio"]) {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
+
+html.pgfm ::file-selector-button {
+  min-height: 44px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+html.pgfm :is(.pgfm-btn, input[type="submit"], input[type="button"], input[type="reset"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* The site sets fixed colours on these classes; without this they stay dark in dark mode. */
+html.pgfm-light :is(.maintitle, .cattitle, .topictitle, .postbody, .postdetails, .name, .nav, .gen, .genmed, .gensmall):not(a) { color: var(--text); }
+
+html.pgfm-light a:is(.postlink, .topictitle, .forumlink, .cattitle, .nav, .gen, .genmed, .gensmall, .postdetails):is(:link, :visited) { color: var(--accent); }
+
+html.pgfm-light :is(font[color="#ff0000" i], font[color="red" i], .style1) { color: var(--alert); }
+
+html.pgfm-light body > :is(p, span) > a:is(.nav, .gensmall),
+html.pgfm-light body > p > .nav > a,
+html.pgfm-light body > a.gensmall {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 14px;
+  color: var(--accent);
+  font-size: 15px;
+}
+
+/* ---------- header ---------- */
+
+.pgfm .pgfm-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: calc(var(--head) + env(safe-area-inset-top, 0px));
+  margin: 0 calc(-1 * var(--side)) 12px;
+  padding: env(safe-area-inset-top, 0px) 4px 0 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pgfm .pgfm-home {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 4px 0 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-header-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.pgfm .pgfm-step {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pgfm .pgfm-step :is(a, .pgfm-off) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-off { opacity: .3; }
+
+/* ---------- headings, breadcrumbs, buttons ---------- */
+
+.pgfm .pgfm-heading {
+  margin: 4px 0 8px;
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.pgfm .pgfm-heading a {
+  color: var(--text);
+  font: inherit;
+  text-decoration: none;
+}
+
+/* The original rows are paragraphs; the new parts bring their own spacing. */
+.pgfm p:has(> .pgfm-heading) { margin: 0; }
+
+.pgfm .pgfm-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  font-size: 15px;
+}
+
+.pgfm .pgfm-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.pgfm .pgfm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.pgfm .pgfm-actions:empty { display: none; }
+
+/* ---------- cards ---------- */
+
+.pgfm .pgfm-card {
+  display: block;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pgfm .pgfm-card.pgfm-new { border-left: 4px solid var(--signal); }
+
+.pgfm .pgfm-title {
+  display: block;
+  padding: 10px 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+html.pgfm-light a.pgfm-title.pgfm-title:visited { color: var(--muted); }
+
+.pgfm .pgfm-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--sunken);
+  color: var(--signal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pgfm .pgfm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pgfm .pgfm-meta:empty { display: none; }
+
+.pgfm .pgfm-meta :is(a, span) {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pgfm .pgfm-meta a { padding: 4px 0; }
+.pgfm .pgfm-meta > span { padding: 4px 0; }
+
+.pgfm .pgfm-card-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pgfm .pgfm-card-foot .pgfm-meta { flex: 1; min-width: 0; }
+.pgfm .pgfm-topic-pages a { min-width: 32px; text-align: center; }
+
+.pgfm .pgfm-category {
+  display: block;
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+
+html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
+  color: var(--text);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+/* ---------- posts ---------- */
+
+.pgfm .pgfm-post-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pgfm .pgfm-post-head .pgfm-tag { margin: 0; }
+
+.pgfm .pgfm-author {
+  padding: 10px 0;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-date { margin-left: auto; padding: 12px 0; text-decoration: none; }
+
+.pgfm .pgfm-date,
+.pgfm .pgfm-date span { color: var(--muted); font-size: 13px; }
+
+.pgfm .pgfm-subject { margin-top: 10px; font-weight: 650; }
+
+.pgfm .pgfm-body { margin: 10px 0 4px; }
+.pgfm .pgfm-body p { margin: 0 0 8px; }
+
+.pgfm .pgfm-body :is(.postbody, .postdetails, .gen, td) {
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.pgfm .pgfm-body .gensmall { color: var(--muted); font-size: 14px; }
+
+.pgfm .pgfm-body :is(table, tbody, tr, td, th) {
+  display: block;
+  width: auto;
+  height: auto;
+}
+
+.pgfm .pgfm-body .pgfm-quote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--line);
+  background: var(--sunken);
+}
+
+.pgfm .pgfm-body .pgfm-quote :is(td, .genmed) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Attachment boxes */
+.pgfm .pgfm-body table.attachtable {
+  margin: 10px 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.pgfm .pgfm-body .attachtable td {
+  padding: 4px 10px;
+  border: 0;
+  color: var(--text);
+  font-family: inherit;
+}
+
+.pgfm .pgfm-body .attachtable td.attachheader { background: var(--sunken); }
+.pgfm .pgfm-body .attachtable :is(.gen, .genmed) { font-size: 14px; }
+
+.pgfm .pgfm-post-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.pgfm .pgfm-post-foot:empty { display: none; }
+
+.pgfm .pgfm-post-foot .pgfm-btn {
+  padding: 0 10px;
+  border-color: transparent;
+  background: none;
+  font-size: 14px;
+}
+
+.pgfm .pgfm-post-foot .pgfm-btn:first-child { margin-left: -10px; }
+
+.pgfm .pgfm-karma {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pgfm .pgfm-karma .pgfm-btn.pgfm-btn { margin: 0; border-color: var(--line); font-size: 20px; }
+
+/* ---------- writing posts and messages ---------- */
+
+.pgfm .pgfm-field + .pgfm-field { margin-top: 12px; }
+
+.pgfm .pgfm-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pgfm .pgfm-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pgfm .pgfm-control > span:has(> :is(input, textarea)) { display: contents; }
+.pgfm .pgfm-control :is(input[type="text"]:not([size="3"]), input[type="file"], textarea) { width: 100% !important; }
+
+.pgfm .pgfm-tools {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pgfm .pgfm-tools.pgfm-tools > :is(input, button) {
+  width: 100% !important; /* the buttons have inline widths */
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.pgfm .pgfm-tools [aria-expanded="true"] { border-color: var(--accent); background: var(--sunken); }
+
+.pgfm .pgfm-format {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--sunken);
+}
+
+.pgfm .pgfm-format > :is(.pgfm-smilies, .pgfm-btn, .pgfm-hint) { grid-column: 1 / -1; }
+.pgfm .pgfm-format select { width: 100%; }
+
+.pgfm .pgfm-smilies { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+.pgfm .pgfm-smilies a { display: grid; place-items: center; height: 44px; }
+
+.pgfm .pgfm-editor textarea[name="message"] {
+  display: block;
+  width: 100% !important;
+  min-height: 220px;
+  max-height: 60vh;
+  field-sizing: content; /* grows with the text where supported */
+  line-height: 1.5;
+}
+
+.pgfm .pgfm-submit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pgfm .pgfm-submit input[name="post"],
+.pgfm .pgfm-actions a.pgfm-btn[href*="privmsg.php?mode=reply"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+.pgfm .pgfm-fold { padding: 0 12px; }
+
+.pgfm .pgfm-fold summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pgfm .pgfm-fold-body { padding-bottom: 12px; }
+.pgfm .pgfm-fold-body > .pgfm-hint { margin-bottom: 10px; }
+
+.pgfm .pgfm-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.pgfm .pgfm-option input { flex: none; margin: 0; }
+
+.pgfm .pgfm-card-title { margin: 0; color: var(--muted); font-size: 15px; }
+
+.pgfm-light.pgfm-page-editor iframe { display: block; height: 60vh; border: 0; }
+
+/* ---------- private messages ---------- */
+
+.pgfm .pgfm-tabs {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pgfm .pgfm-tabs > * {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-tabs [aria-current] { border-bottom: 3px solid var(--accent); font-weight: 700; }
+
+.pgfm .pgfm-mail { display: flex; align-items: center; gap: 8px; padding-right: 0; }
+.pgfm .pgfm-mail-text { flex: 1; min-width: 0; }
+.pgfm .pgfm-mark { display: grid; place-items: center; align-self: stretch; width: 52px; }
+
+.pgfm .pgfm-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pgfm .pgfm-filter + .pgfm-meta { margin-top: 10px; }
+html.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }
+.pgfm .pgfm-filter .pgfm-label { width: 100%; margin: 0; }
+.pgfm .pgfm-filter select { flex: 1; }
+
+.pgfm .pgfm-actions input:is([name="delete"], [name="deleteall"]) { color: var(--alert); }
+
+.pgfm .pgfm-warning { border-color: var(--alert); font-size: 14px; }
+.pgfm .pgfm-warning summary { color: var(--alert); }
+
+/* ---------- pager ---------- */
+
+.pgfm .pgfm-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.pgfm .pgfm-pager :is(a, b) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-pager b { border-color: var(--accent); }
+.pgfm .pgfm-jump { display: flex; gap: 8px; }
+.pgfm .pgfm-more summary { min-height: 44px; padding: 10px 0; color: var(--muted); }
+
+/* ---------- bottom bar and menu ---------- */
+
+.pgfm .pgfm-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.pgfm .pgfm-bar :is(a, button) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: var(--bar);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.pgfm .pgfm-bar [aria-current] { color: var(--accent); font-weight: 700; }
+
+.pgfm .pgfm-bar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pgfm .pgfm-menu {
+  width: 100%;
+  max-width: 560px;
+  max-height: 85dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.pgfm .pgfm-menu::backdrop { background: rgb(0 0 0 / .5); }
+
+.pgfm .pgfm-sheet { padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.pgfm .pgfm-sheet > .pgfm-btn { float: right; }
+.pgfm .pgfm-sheet h2 { margin: 14px 0 2px; color: var(--muted); font-size: 14px; }
+
+.pgfm .pgfm-sheet ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pgfm .pgfm-sheet li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+/* ---------- pages without a layout of their own (login, search form, other) ---------- */
+
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(table, tbody, tr, td, th):not([style*="none"], [hidden]) {
+  display: block !important;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 16px;
+  text-align: left;
+  white-space: normal;
+}
+
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(.gen, .genmed, .gensmall, .nav) {
+  color: var(--text);
+  font-size: 16px;
+}
+
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) table.forumline:not([hidden]) {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+html.pgfm-light .pgfm-hint.pgfm-hint,
+html.pgfm-light .pgfm-hint.pgfm-hint :is(.gen, .genmed, .gensmall) { color: var(--muted); font-size: 14px; }
+
+html.pgfm-page-editor .catHead .cattitle { color: var(--muted); font-size: 15px; letter-spacing: 0; }
+
+/* ---------- earlier posts below the editor (a frame of its own) ---------- */
+
+html.pgfm-page-review body { padding: 0; background: var(--surface); }
+html.pgfm-page-review table.forumline.forumline:not([hidden]) { padding: 0; border: 0; border-radius: 0; }
+html.pgfm-page-review tr:has(> td > .name) { padding: 8px 0 14px; }
+html.pgfm-page-review tr:has(> td > .name) ~ tr:has(> td > .name) { border-top: 1px solid var(--line); }
+html.pgfm-page-review .name { font-size: 16px; font-weight: 700; }
+html.pgfm-page-review .postdetails.postdetails { color: var(--muted); font-size: 13px; }
+html.pgfm-page-review .postbody { font-size: 16px; line-height: 1.5; }
+
+html.pgfm-light.pgfm-page-review td.quote.quote {
+  padding: 6px 10px;
+  border-left: 3px solid var(--line);
+  background: var(--sunken);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+html.pgfm .copyright,
+html.pgfm .copyright a { color: var(--muted); font-size: 13px; }
+
+html.pgfm a.toolbox { display: inline-flex; align-items: center; min-height: 44px; }
+html.pgfm a.toolbox font { font-size: 14px; }
+
+/* ---------- full desktop template (narrow screens only) ---------- */
+
+html.pgfm-full { --side: 0px; }
+html.pgfm-full body > table { width: 100%; }
+html.pgfm-full .name { overflow-wrap: normal; }
+
+/* The inline widths of the format buttons are too narrow for the larger text. */
+html.pgfm-full input[type="button"][name^="addbbcode"] { width: auto !important; padding: 0 8px; }
+
+/* Table cells would shrink the image buttons (quote, reply) to almost nothing. */
+html.pgfm-full img:not(:is(.postbody, .attachtable) img) { max-width: none; }
+
+@media (max-width: 600px) {
+  html.pgfm-full :is(table, tbody, tr, td, th) {
+    display: block;
+    width: auto !important;
+    height: auto !important; /* the donation banner has an inline height */
+    white-space: normal;
+  }
+
+  html.pgfm-full .postbody { font-size: 16px; line-height: 1.55; }
+}

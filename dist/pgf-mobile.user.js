@@ -1,0 +1,1140 @@
+// ==UserScript==
+// @name         PGF mobile
+// @namespace    https://github.com/lhaeger/pgf-mobile
+// @description  Phone layout for paraglidingforum.com
+// @version      0.2.0
+// @license      MIT
+// @homepageURL  https://github.com/lhaeger/pgf-mobile
+// @supportURL   https://github.com/lhaeger/pgf-mobile/issues
+// @updateURL    https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js
+// @downloadURL  https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js
+// @match        https://www.paraglidingforum.com/*
+// @exclude      https://www.paraglidingforum.com/leonardo*
+// @exclude      https://www.paraglidingforum.com/modules*
+// @exclude      https://www.paraglidingforum.com/photos/*
+// @exclude      https://www.paraglidingforum.com/pgtools/*
+// @run-at       document-end
+// @grant        none
+// @noframes
+// ==/UserScript==
+/*
+ * Mobile skin for paraglidingforum.com (phpBB2).
+ *
+ * Phones get the "ultraLite" template, chosen by the server from the user agent.
+ * That template is rebuilt into cards here. The full desktop template (tablets that
+ * identify as a desktop browser) keeps its layout, but loses the fixed-width frame
+ * and gets the new header and bottom bar.
+ *
+ * Original links and form fields are moved, never re-implemented. Whatever is left
+ * over (separators, duplicate links) stays in the page inside a hidden element.
+ */
+(function () {
+  'use strict';
+
+  const CSS = "/* Mobile skin for paraglidingforum.com. All rules are scoped to html.pgfm. */\n\nhtml.pgfm {\n  --bg: #e9eef2;\n  --surface: #ffffff;\n  --sunken: #f2f5f7;\n  --line: #cfd8df;\n  --text: #17212b;\n  --muted: #55636f;\n  --accent: #00618f;\n  --signal: #b8480f;\n  --alert: #c81e1e;\n  --bar: 58px;\n  --head: 50px;\n  --side: max(12px, (100vw - 736px) / 2);\n  color-scheme: light;\n  -webkit-text-size-adjust: 100%;\n  text-size-adjust: 100%;\n  /* Keeps linked posts clear of the sticky header. Their anchor sits 11px inside the card. */\n  scroll-padding-top: calc(var(--head) + env(safe-area-inset-top, 0px) + 19px);\n}\n\n/* The full template has fixed light colours, so it stays light. */\n@media (prefers-color-scheme: dark) {\n  html.pgfm:not(.pgfm-full) {\n    --bg: #0f151b;\n    --surface: #1a232c;\n    --sunken: #222d37;\n    --line: #34424e;\n    --text: #e4eaef;\n    --muted: #a0aeb9;\n    --accent: #7cc4ea;\n    --signal: #f2a071;\n    --alert: #ff8078;\n    color-scheme: dark;\n  }\n}\n\n/* ---------- base ---------- */\n\nhtml.pgfm body {\n  margin: 0;\n  padding: 0 var(--side) calc(var(--bar) + env(safe-area-inset-bottom, 0px) + 16px);\n  background: var(--bg);\n  color: var(--text);\n  font: 16px/1.5 system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n  overflow-wrap: anywhere;\n}\n\nhtml.pgfm *,\nhtml.pgfm *::before { box-sizing: border-box; }\n\nhtml.pgfm [hidden] { display: none !important; }\n\nhtml.pgfm :is(p, td, th, font, span, div, b, strong, input, select, textarea, button) { font-family: inherit; }\n\nhtml.pgfm a:where(:link, :visited, :active, :hover) { color: var(--accent); }\n\nhtml.pgfm :is(a, button, input, select, textarea):focus-visible {\n  outline: 3px solid var(--accent);\n  outline-offset: 2px;\n}\n\nhtml.pgfm img { max-width: 100%; }\nhtml.pgfm .postbody img { height: auto; }\nhtml.pgfm :is(iframe, video, object, embed) { max-width: 100%; }\nhtml.pgfm :is(.pgfm-body, .postbody) iframe { aspect-ratio: 16 / 9; height: auto; width: 100%; }\n\n/* 16px keeps iOS from zooming into a focused field. */\nhtml.pgfm :is(input, select, textarea) { max-width: 100%; font-size: 16px; }\n\nhtml.pgfm :is(input:not([type]), input[type=\"text\"], input[type=\"password\"], select, textarea) {\n  min-height: 44px;\n  padding: 8px 10px;\n  border: 1px solid var(--line);\n  border-radius: 6px;\n  background: var(--surface);\n  color: var(--text);\n}\n\nhtml.pgfm input:is([type=\"checkbox\"], [type=\"radio\"]) {\n  width: 22px;\n  height: 22px;\n  vertical-align: middle;\n}\n\nhtml.pgfm ::file-selector-button {\n  min-height: 44px;\n  margin-right: 10px;\n  padding: 0 14px;\n  border: 1px solid var(--line);\n  border-radius: 6px;\n  background: var(--surface);\n  color: var(--accent);\n  font: inherit;\n  font-size: 15px;\n  font-weight: 600;\n}\n\nhtml.pgfm :is(.pgfm-btn, input[type=\"submit\"], input[type=\"button\"], input[type=\"reset\"]) {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 44px;\n  min-width: 44px;\n  padding: 0 14px;\n  border: 1px solid var(--line);\n  border-radius: 6px;\n  background: var(--surface);\n  color: var(--accent);\n  font-size: 15px;\n  font-weight: 600;\n  text-decoration: none;\n  white-space: nowrap;\n}\n\n/* The site sets fixed colours on these classes; without this they stay dark in dark mode. */\nhtml.pgfm-light :is(.maintitle, .cattitle, .topictitle, .postbody, .postdetails, .name, .nav, .gen, .genmed, .gensmall):not(a) { color: var(--text); }\n\nhtml.pgfm-light a:is(.postlink, .topictitle, .forumlink, .cattitle, .nav, .gen, .genmed, .gensmall, .postdetails):is(:link, :visited) { color: var(--accent); }\n\nhtml.pgfm-light :is(font[color=\"#ff0000\" i], font[color=\"red\" i], .style1) { color: var(--alert); }\n\nhtml.pgfm-light body > :is(p, span) > a:is(.nav, .gensmall),\nhtml.pgfm-light body > p > .nav > a,\nhtml.pgfm-light body > a.gensmall {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  margin-right: 14px;\n  color: var(--accent);\n  font-size: 15px;\n}\n\n/* ---------- header ---------- */\n\n.pgfm .pgfm-header {\n  position: sticky;\n  top: 0;\n  z-index: 10;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: calc(var(--head) + env(safe-area-inset-top, 0px));\n  margin: 0 calc(-1 * var(--side)) 12px;\n  padding: env(safe-area-inset-top, 0px) 4px 0 0;\n  border-bottom: 1px solid var(--line);\n  background: var(--surface);\n}\n\n.pgfm .pgfm-home {\n  display: flex;\n  align-items: center;\n  align-self: stretch;\n  padding: 0 4px 0 12px;\n  font-weight: 800;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-header-title {\n  flex: 1;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--muted);\n  font-size: 15px;\n}\n\n.pgfm .pgfm-step {\n  display: flex;\n  align-items: center;\n  font-size: 14px;\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.pgfm .pgfm-step :is(a, .pgfm-off) {\n  display: grid;\n  place-items: center;\n  width: 44px;\n  height: 44px;\n  font-size: 26px;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-off { opacity: .3; }\n\n/* ---------- headings, breadcrumbs, buttons ---------- */\n\n.pgfm .pgfm-heading {\n  margin: 4px 0 8px;\n  color: var(--text);\n  font-size: 22px;\n  line-height: 1.25;\n  text-wrap: balance;\n}\n\n.pgfm .pgfm-heading a {\n  color: var(--text);\n  font: inherit;\n  text-decoration: none;\n}\n\n/* The original rows are paragraphs; the new parts bring their own spacing. */\n.pgfm p:has(> .pgfm-heading) { margin: 0; }\n\n.pgfm .pgfm-crumbs {\n  display: flex;\n  flex-wrap: wrap;\n  column-gap: 16px;\n  font-size: 15px;\n}\n\n.pgfm .pgfm-crumbs a {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  font-size: 15px;\n}\n\n.pgfm .pgfm-actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin: 4px 0 12px;\n}\n\n.pgfm .pgfm-actions:empty { display: none; }\n\n/* ---------- cards ---------- */\n\n.pgfm .pgfm-card {\n  display: block;\n  margin: 0 0 10px;\n  padding: 10px 12px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--surface);\n  color: var(--text);\n  font-size: 16px;\n  font-weight: 400;\n  line-height: 1.5;\n}\n\n.pgfm .pgfm-card.pgfm-new { border-left: 4px solid var(--signal); }\n\n.pgfm .pgfm-title {\n  display: block;\n  padding: 10px 0;\n  font-size: 17px;\n  font-weight: 650;\n  line-height: 1.4;\n  text-decoration: none;\n}\n\nhtml.pgfm-light a.pgfm-title.pgfm-title:visited { color: var(--muted); }\n\n.pgfm .pgfm-tag {\n  display: inline-block;\n  margin-right: 6px;\n  padding: 1px 7px;\n  border-radius: 4px;\n  background: var(--sunken);\n  color: var(--signal);\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.pgfm .pgfm-meta {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 2px 14px;\n  color: var(--muted);\n  font-size: 14px;\n}\n\n.pgfm .pgfm-meta:empty { display: none; }\n\n.pgfm .pgfm-meta :is(a, span) {\n  font-size: 14px;\n  font-weight: 400;\n}\n\n.pgfm .pgfm-meta a { padding: 4px 0; }\n.pgfm .pgfm-meta > span { padding: 4px 0; }\n\n.pgfm .pgfm-card-foot {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.pgfm .pgfm-card-foot .pgfm-meta { flex: 1; min-width: 0; }\n.pgfm .pgfm-topic-pages a { min-width: 32px; text-align: center; }\n\n.pgfm .pgfm-category {\n  display: block;\n  margin: 20px 0 8px;\n  font-size: 18px;\n}\n\nhtml.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {\n  color: var(--text);\n  font-size: 18px;\n  text-decoration: none;\n}\n\n/* ---------- posts ---------- */\n\n.pgfm .pgfm-post-head {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  column-gap: 8px;\n  border-bottom: 1px solid var(--line);\n}\n\n.pgfm .pgfm-post-head .pgfm-tag { margin: 0; }\n\n.pgfm .pgfm-author {\n  padding: 10px 0;\n  font-size: 16px;\n  font-weight: 700;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-date { margin-left: auto; padding: 12px 0; text-decoration: none; }\n\n.pgfm .pgfm-date,\n.pgfm .pgfm-date span { color: var(--muted); font-size: 13px; }\n\n.pgfm .pgfm-subject { margin-top: 10px; font-weight: 650; }\n\n.pgfm .pgfm-body { margin: 10px 0 4px; }\n.pgfm .pgfm-body p { margin: 0 0 8px; }\n\n.pgfm .pgfm-body :is(.postbody, .postdetails, .gen, td) {\n  color: var(--text);\n  font-size: 16px;\n  line-height: 1.55;\n}\n\n.pgfm .pgfm-body .gensmall { color: var(--muted); font-size: 14px; }\n\n.pgfm .pgfm-body :is(table, tbody, tr, td, th) {\n  display: block;\n  width: auto;\n  height: auto;\n}\n\n.pgfm .pgfm-body .pgfm-quote {\n  margin: 8px 0;\n  padding: 6px 10px;\n  border-left: 3px solid var(--line);\n  background: var(--sunken);\n}\n\n.pgfm .pgfm-body .pgfm-quote :is(td, .genmed) {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--muted);\n  font-size: 15px;\n}\n\n/* Attachment boxes */\n.pgfm .pgfm-body table.attachtable {\n  margin: 10px 0;\n  overflow: hidden;\n  border: 1px solid var(--line);\n  border-radius: 6px;\n}\n\n.pgfm .pgfm-body .attachtable td {\n  padding: 4px 10px;\n  border: 0;\n  color: var(--text);\n  font-family: inherit;\n}\n\n.pgfm .pgfm-body .attachtable td.attachheader { background: var(--sunken); }\n.pgfm .pgfm-body .attachtable :is(.gen, .genmed) { font-size: 14px; }\n\n.pgfm .pgfm-post-foot { display: flex; flex-wrap: wrap; gap: 8px; }\n.pgfm .pgfm-post-foot:empty { display: none; }\n\n.pgfm .pgfm-post-foot .pgfm-btn {\n  padding: 0 10px;\n  border-color: transparent;\n  background: none;\n  font-size: 14px;\n}\n\n.pgfm .pgfm-post-foot .pgfm-btn:first-child { margin-left: -10px; }\n\n.pgfm .pgfm-karma {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  margin-left: auto;\n  color: var(--muted);\n  font-size: 14px;\n}\n\n.pgfm .pgfm-karma .pgfm-btn.pgfm-btn { margin: 0; border-color: var(--line); font-size: 20px; }\n\n/* ---------- writing posts and messages ---------- */\n\n.pgfm .pgfm-field + .pgfm-field { margin-top: 12px; }\n\n.pgfm .pgfm-label {\n  display: block;\n  margin-bottom: 4px;\n  font-size: 15px;\n  font-weight: 600;\n}\n\n.pgfm .pgfm-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pgfm .pgfm-control > span:has(> :is(input, textarea)) { display: contents; }\n.pgfm .pgfm-control :is(input[type=\"text\"]:not([size=\"3\"]), input[type=\"file\"], textarea) { width: 100% !important; }\n\n.pgfm .pgfm-tools {\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n  gap: 6px;\n  margin-bottom: 8px;\n}\n\n.pgfm .pgfm-tools.pgfm-tools > :is(input, button) {\n  width: 100% !important; /* the buttons have inline widths */\n  min-width: 0;\n  padding: 0 2px;\n}\n\n.pgfm .pgfm-tools [aria-expanded=\"true\"] { border-color: var(--accent); background: var(--sunken); }\n\n.pgfm .pgfm-format {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-bottom: 8px;\n  padding: 10px;\n  border-radius: 6px;\n  background: var(--sunken);\n}\n\n.pgfm .pgfm-format > :is(.pgfm-smilies, .pgfm-btn, .pgfm-hint) { grid-column: 1 / -1; }\n.pgfm .pgfm-format select { width: 100%; }\n\n.pgfm .pgfm-smilies { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }\n.pgfm .pgfm-smilies a { display: grid; place-items: center; height: 44px; }\n\n.pgfm .pgfm-editor textarea[name=\"message\"] {\n  display: block;\n  width: 100% !important;\n  min-height: 220px;\n  max-height: 60vh;\n  field-sizing: content; /* grows with the text where supported */\n  line-height: 1.5;\n}\n\n.pgfm .pgfm-submit {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n  margin-top: 12px;\n}\n\n.pgfm .pgfm-submit input[name=\"post\"],\n.pgfm .pgfm-actions a.pgfm-btn[href*=\"privmsg.php?mode=reply\"] {\n  border-color: var(--accent);\n  background: var(--accent);\n  color: var(--surface);\n}\n\n.pgfm .pgfm-fold { padding: 0 12px; }\n\n.pgfm .pgfm-fold summary {\n  min-height: 44px;\n  padding: 10px 0;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.pgfm .pgfm-fold-body { padding-bottom: 12px; }\n.pgfm .pgfm-fold-body > .pgfm-hint { margin-bottom: 10px; }\n\n.pgfm .pgfm-option {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 44px;\n}\n\n.pgfm .pgfm-option input { flex: none; margin: 0; }\n\n.pgfm .pgfm-card-title { margin: 0; color: var(--muted); font-size: 15px; }\n\n.pgfm-light.pgfm-page-editor iframe { display: block; height: 60vh; border: 0; }\n\n/* ---------- private messages ---------- */\n\n.pgfm .pgfm-tabs {\n  display: grid;\n  grid-auto-columns: 1fr;\n  grid-auto-flow: column;\n  margin-bottom: 12px;\n  border-bottom: 1px solid var(--line);\n}\n\n.pgfm .pgfm-tabs > * {\n  display: grid;\n  place-items: center;\n  min-height: 44px;\n  font-size: 15px;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-tabs [aria-current] { border-bottom: 3px solid var(--accent); font-weight: 700; }\n\n.pgfm .pgfm-mail { display: flex; align-items: center; gap: 8px; padding-right: 0; }\n.pgfm .pgfm-mail-text { flex: 1; min-width: 0; }\n.pgfm .pgfm-mark { display: grid; place-items: center; align-self: stretch; width: 52px; }\n\n.pgfm .pgfm-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pgfm .pgfm-filter + .pgfm-meta { margin-top: 10px; }\nhtml.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }\n.pgfm .pgfm-filter .pgfm-label { width: 100%; margin: 0; }\n.pgfm .pgfm-filter select { flex: 1; }\n\n.pgfm .pgfm-actions input:is([name=\"delete\"], [name=\"deleteall\"]) { color: var(--alert); }\n\n.pgfm .pgfm-warning { border-color: var(--alert); font-size: 14px; }\n.pgfm .pgfm-warning summary { color: var(--alert); }\n\n/* ---------- pager ---------- */\n\n.pgfm .pgfm-pager {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  margin: 14px 0;\n}\n\n.pgfm .pgfm-pager :is(a, b) {\n  display: grid;\n  place-items: center;\n  min-width: 44px;\n  min-height: 44px;\n  padding: 0 10px;\n  border: 1px solid var(--line);\n  border-radius: 6px;\n  background: var(--surface);\n  font-size: 15px;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-pager b { border-color: var(--accent); }\n.pgfm .pgfm-jump { display: flex; gap: 8px; }\n.pgfm .pgfm-more summary { min-height: 44px; padding: 10px 0; color: var(--muted); }\n\n/* ---------- bottom bar and menu ---------- */\n\n.pgfm .pgfm-bar {\n  position: fixed;\n  inset: auto 0 0;\n  z-index: 10;\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  padding-bottom: env(safe-area-inset-bottom, 0px);\n  border-top: 1px solid var(--line);\n  background: var(--surface);\n}\n\n.pgfm .pgfm-bar :is(a, button) {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  gap: 2px;\n  height: var(--bar);\n  padding: 0;\n  border: 0;\n  background: none;\n  color: var(--muted);\n  font-size: 12px;\n  text-decoration: none;\n}\n\n.pgfm .pgfm-bar [aria-current] { color: var(--accent); font-weight: 700; }\n\n.pgfm .pgfm-bar svg {\n  width: 24px;\n  height: 24px;\n  fill: none;\n  stroke: currentColor;\n  stroke-width: 1.8;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n}\n\n.pgfm .pgfm-menu {\n  width: 100%;\n  max-width: 560px;\n  max-height: 85dvh;\n  margin: auto auto 0;\n  padding: 0;\n  border: 0;\n  border-radius: 14px 14px 0 0;\n  background: var(--surface);\n  color: var(--text);\n}\n\n.pgfm .pgfm-menu::backdrop { background: rgb(0 0 0 / .5); }\n\n.pgfm .pgfm-sheet { padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }\n.pgfm .pgfm-sheet > .pgfm-btn { float: right; }\n.pgfm .pgfm-sheet h2 { margin: 14px 0 2px; color: var(--muted); font-size: 14px; }\n\n.pgfm .pgfm-sheet ul {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  column-gap: 16px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.pgfm .pgfm-sheet li a {\n  display: flex;\n  align-items: center;\n  min-height: 44px;\n  font-size: 15px;\n  text-decoration: none;\n}\n\n/* ---------- pages without a layout of their own (login, search form, other) ---------- */\n\nhtml.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(table, tbody, tr, td, th):not([style*=\"none\"], [hidden]) {\n  display: block !important;\n  width: auto;\n  height: auto;\n  border: 0;\n  background: none;\n  color: var(--text);\n  font-size: 16px;\n  text-align: left;\n  white-space: normal;\n}\n\nhtml.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(.gen, .genmed, .gensmall, .nav) {\n  color: var(--text);\n  font-size: 16px;\n}\n\nhtml.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) table.forumline:not([hidden]) {\n  padding: 8px;\n  border: 1px solid var(--line);\n  border-radius: 8px;\n  background: var(--surface);\n}\n\nhtml.pgfm-light .pgfm-hint.pgfm-hint,\nhtml.pgfm-light .pgfm-hint.pgfm-hint :is(.gen, .genmed, .gensmall) { color: var(--muted); font-size: 14px; }\n\nhtml.pgfm-page-editor .catHead .cattitle { color: var(--muted); font-size: 15px; letter-spacing: 0; }\n\n/* ---------- earlier posts below the editor (a frame of its own) ---------- */\n\nhtml.pgfm-page-review body { padding: 0; background: var(--surface); }\nhtml.pgfm-page-review table.forumline.forumline:not([hidden]) { padding: 0; border: 0; border-radius: 0; }\nhtml.pgfm-page-review tr:has(> td > .name) { padding: 8px 0 14px; }\nhtml.pgfm-page-review tr:has(> td > .name) ~ tr:has(> td > .name) { border-top: 1px solid var(--line); }\nhtml.pgfm-page-review .name { font-size: 16px; font-weight: 700; }\nhtml.pgfm-page-review .postdetails.postdetails { color: var(--muted); font-size: 13px; }\nhtml.pgfm-page-review .postbody { font-size: 16px; line-height: 1.5; }\n\nhtml.pgfm-light.pgfm-page-review td.quote.quote {\n  padding: 6px 10px;\n  border-left: 3px solid var(--line);\n  background: var(--sunken);\n  color: var(--muted);\n  font-size: 15px;\n}\n\nhtml.pgfm .copyright,\nhtml.pgfm .copyright a { color: var(--muted); font-size: 13px; }\n\nhtml.pgfm a.toolbox { display: inline-flex; align-items: center; min-height: 44px; }\nhtml.pgfm a.toolbox font { font-size: 14px; }\n\n/* ---------- full desktop template (narrow screens only) ---------- */\n\nhtml.pgfm-full { --side: 0px; }\nhtml.pgfm-full body > table { width: 100%; }\nhtml.pgfm-full .name { overflow-wrap: normal; }\n\n/* The inline widths of the format buttons are too narrow for the larger text. */\nhtml.pgfm-full input[type=\"button\"][name^=\"addbbcode\"] { width: auto !important; padding: 0 8px; }\n\n/* Table cells would shrink the image buttons (quote, reply) to almost nothing. */\nhtml.pgfm-full img:not(:is(.postbody, .attachtable) img) { max-width: none; }\n\n@media (max-width: 600px) {\n  html.pgfm-full :is(table, tbody, tr, td, th) {\n    display: block;\n    width: auto !important;\n    height: auto !important; /* the donation banner has an inline height */\n    white-space: normal;\n  }\n\n  html.pgfm-full .postbody { font-size: 16px; line-height: 1.55; }\n}\n";
+  const LOG = '[pgf-mobile]';
+  const TOPIC_LINK = /viewtopic\.php\?t=\d+/;
+  const MESSAGE_FIELD = 'form[name="post"] textarea[name="message"]';
+  /** Guests see "13:05 UTC", members the format set in their profile, for example "1:05 pm". */
+  const DATE = String.raw`\w{3} \w{3} \d+, \d{4} [\d:]+(?: ?[ap]m)?(?: UTC)?`;
+  const LAST_POST = new RegExp(`Last Post\\s*:\\s*(${DATE}|[^,]+)`, 'i');
+  const PAGE_LABEL = /^(\d+|Next|Previous)$/;
+
+  if (document.documentElement.classList.contains('pgfm') || !isMobileDevice()) return;
+
+  const template = detectTemplate();
+  const page = detectPage();
+  addViewport();
+  addStyles();
+  document.documentElement.classList.add('pgfm', 'pgfm-' + template, 'pgfm-page-' + page);
+
+  // Read the menu first: the page builders move links around.
+  const menuGroups = attempt('menu', template === 'full' ? readFullMenu : readLightMenu) || [];
+  let pager = null;
+  if (template === 'light') {
+    attempt('site header', hideOriginalHeader);
+    const builders = {
+      topic: buildTopicPage,
+      forum: buildForumPage,
+      alltopics: buildAllTopicsPage,
+      index: buildIndexPage,
+      search: buildSearchResults,
+      editor: buildEditorPage,
+      messages: buildMessageListPage,
+      message: buildMessagePage
+    };
+    if (builders[page]) attempt(page, builders[page]);
+    else console.info(LOG, 'no layout for this page, basic styling only:', location.pathname);
+  } else {
+    if (template === 'full') attempt('page frame', hideDesktopFrame);
+    console.info(LOG, 'template "' + template + '": basic styling only');
+  }
+  attempt('header', buildHeader);
+  attempt('bottom bar', buildBottomBar);
+  attempt('scroll', scrollToHash);
+
+  // ---------- environment ----------
+
+  function isMobileDevice() {
+    if (window.PGFM_FORCE) return true; // for testing in a desktop browser
+    const shortSide = Math.min(screen.width, screen.height);
+    return screen.width <= 600 || (shortSide <= 1100 && matchMedia('(pointer: coarse)').matches);
+  }
+
+  function detectTemplate() {
+    if (document.querySelector('td.bodyline')) return 'full';
+    if (document.querySelector('div.style3 > span.nav')) return 'light';
+    return 'unknown';
+  }
+
+  function detectPage() {
+    const file = location.pathname.split('/').pop() || 'index.php';
+    const known = {
+      'viewtopic.php': 'topic',
+      'viewforum.php': 'forum',
+      'alltopics.php': 'alltopics',
+      'index.php': 'index',
+      'login.php': 'login'
+    };
+    if (file === 'search.php') {
+      return document.querySelector('body > p .topictitle, body > span.maintitle .topictitle') ? 'search' : 'searchform';
+    }
+    // Topics can contain a quick reply form, so the form alone does not make an editor.
+    if (/^(posting|privmsg)\.php$/.test(file) && document.querySelector(MESSAGE_FIELD)) return 'editor';
+    if (file === 'privmsg.php') {
+      if (document.querySelector('form[name="privmsg_list"]')) return 'messages';
+      if (document.querySelector('form table.forumline .postbody')) return 'message';
+    }
+    return known[file] || 'other';
+  }
+
+  function addViewport() {
+    if (document.querySelector('meta[name="viewport"]')) return;
+    const meta = el('meta');
+    meta.name = 'viewport';
+    meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
+    document.head.append(meta);
+  }
+
+  function addStyles(target = document) {
+    target.head.append(el('style', null, CSS));
+  }
+
+  // ---------- helpers ----------
+
+  /** Runs one step; a failure is logged and leaves the rest of the page working. */
+  function attempt(name, step) {
+    try {
+      return step();
+    } catch (error) {
+      console.error(LOG, name + ' failed:', error);
+      return null;
+    }
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function link(href, text, className) {
+    const a = el('a', className, text);
+    a.href = href;
+    return a;
+  }
+
+  function clean(text) {
+    return text.replace(/\s+/g, ' ').trim();
+  }
+
+  /** Visible label of a link; script elements inside a link are not part of it. */
+  function labelOf(a) {
+    const copy = a.cloneNode(true);
+    copy.querySelectorAll('script, style').forEach(node => node.remove());
+    return clean(copy.textContent);
+  }
+
+  function linksIn(root) {
+    return [...root.querySelectorAll('a[href]')];
+  }
+
+  function hrefOf(a) {
+    return a.getAttribute('href') || '';
+  }
+
+  function hasIcon(a, name) {
+    return !!a.querySelector('img[src*="' + name + '"]');
+  }
+
+  function textBefore(root, node) {
+    const range = document.createRange();
+    range.setStart(root, 0);
+    range.setEndBefore(node);
+    return clean(range.toString());
+  }
+
+  /** Puts the finished layout into host and keeps the leftovers, hidden. */
+  function replaceContent(host, ...layout) {
+    const rest = el('span', 'pgfm-rest');
+    rest.hidden = true;
+    rest.append(...host.childNodes);
+    host.append(...layout, rest);
+  }
+
+  function hide(node) {
+    if (node) node.hidden = true;
+  }
+
+  /** Turns a link into a text button. An image inside it stays in the link, hidden. */
+  function toButton(a, text) {
+    const img = a.querySelector('img');
+    const label = el('span', null, text || labelOf(a) || (img && img.alt) || 'Open');
+    hide(img);
+    a.replaceChildren(...(img ? [img] : []), label);
+    a.classList.add('pgfm-btn');
+    return a;
+  }
+
+  // ---------- topic cards ----------
+
+  function readTopic(host) {
+    const links = linksIn(host);
+    const title = links.find(a => TOPIC_LINK.test(hrefOf(a)) && !/[?&]start=/.test(hrefOf(a)) && labelOf(a));
+    if (!title) return null;
+    const text = clean(host.textContent);
+    const replies = text.match(/Replies:\s*(\d+)/);
+    const last = text.match(LAST_POST);
+    const starter = text.match(/Author:\s*(.*?)\s*--/);
+    const people = links.filter(a => /mode=viewprofile/.test(hrefOf(a)));
+    const starterLink = starter && people.find(a => labelOf(a) === starter[1]);
+    return {
+      title,
+      starter: starterLink || (starter && el('span', null, starter[1])),
+      tag: textBefore(host, title).replace(/^[\s•·]+|[\s:]+$/g, ''),
+      forum: links.find(a => /viewforum\.php\?f=/.test(hrefOf(a))),
+      person: people.filter(a => a !== starterLink).pop(),
+      latest: links.find(a => hasIcon(a, 'latest_reply')),
+      unread: links.find(a => hasIcon(a, 'newest_reply')),
+      pages: links.filter(a => /[?&]start=\d+/.test(hrefOf(a)) && labelOf(a)),
+      replies: replies && replies[1],
+      last: last && last[1].trim(),
+      attachment: !!host.querySelector('img[src*="icon_clip"]'),
+      locked: !!host.querySelector('img[src*="folder_lock"], img[alt*="locked"]'),
+      isNew: !!host.querySelector('img[src*="folder_new"], img[src*="folder_hot_new"]')
+    };
+  }
+
+  function buildTopicCard(host) {
+    const topic = readTopic(host);
+    if (!topic) return false;
+
+    topic.title.removeAttribute('style');
+    topic.title.classList.add('pgfm-title');
+    const head = el('div', 'pgfm-card-head');
+    if (topic.tag) head.append(el('span', 'pgfm-tag', topic.tag));
+    if (topic.locked) head.append(el('span', 'pgfm-tag', 'Locked'));
+    head.append(topic.title);
+
+    const facts = el('div', 'pgfm-meta');
+    if (topic.forum) {
+      topic.forum.removeAttribute('style');
+      facts.append(topic.forum);
+    }
+    if (topic.starter) facts.append(labelled('by', topic.starter));
+    if (topic.replies) facts.append(el('span', null, topic.replies + (topic.replies === '1' ? ' reply' : ' replies')));
+    if (topic.attachment) facts.append(el('span', null, 'Attachment'));
+
+    const foot = el('div', 'pgfm-card-foot');
+    const lastPost = el('div', 'pgfm-meta');
+    if (topic.last) lastPost.append(el('span', null, topic.last));
+    if (topic.person) lastPost.append(topic.person);
+    foot.append(lastPost);
+    if (topic.unread) foot.append(toButton(topic.unread, 'First unread'));
+    if (topic.latest) foot.append(toButton(topic.latest, 'Latest'));
+
+    const layout = [head, facts, foot];
+    if (topic.pages.length) {
+      const pages = el('div', 'pgfm-meta pgfm-topic-pages');
+      pages.append(el('span', null, 'Pages'), ...topic.pages);
+      layout.push(pages);
+    }
+    replaceContent(host, ...layout);
+    host.removeAttribute('style');
+    host.classList.add('pgfm-card');
+    if (topic.isNew) host.classList.add('pgfm-new');
+    return true;
+  }
+
+  function labelled(text, node) {
+    const span = el('span', null, text + ' ');
+    span.append(node);
+    return span;
+  }
+
+  function buildTopicCards(hosts) {
+    const built = hosts.filter(host => attempt('topic card', () => buildTopicCard(host)));
+    if (!built.length) console.warn(LOG, 'no topics recognised on this page');
+  }
+
+  // ---------- toolbar and pager ----------
+
+  /** Builds breadcrumbs and buttons from a phpBB link row and hides the row. */
+  function buildToolbar(row) {
+    const crumbs = el('nav', 'pgfm-crumbs');
+    const actions = el('div', 'pgfm-actions');
+    const names = { newtopic: 'New topic', reply: 'Reply' };
+    linksIn(row).forEach(a => {
+      const href = hrefOf(a);
+      const mode = href.match(/posting\.php\?mode=(\w+)/);
+      if (mode) actions.append(toButton(a, names[mode[1]]));
+      else if (/view=previous/.test(href)) actions.append(toButton(a, 'Previous topic'));
+      else if (/view=next/.test(href)) actions.append(toButton(a, 'Next topic'));
+      else if (/index\.php/.test(href) && labelOf(a)) crumbs.append(toShortLink(a, 'Forums'));
+      else if (/viewforum\.php/.test(href) && !/start=/.test(href) && labelOf(a)) crumbs.append(a);
+    });
+    row.before(crumbs, actions);
+    hide(row);
+    return { crumbs, actions };
+  }
+
+  function toShortLink(a, text) {
+    a.title = labelOf(a);
+    a.textContent = text;
+    return a;
+  }
+
+  /** Reads the last "Goto page" list outside the topic cards. Never the one that marks posts as read. */
+  function readPager() {
+    const anchors = linksIn(document.body)
+      .filter(a => /[?&]start=\d+/.test(hrefOf(a)) && !/mark_read/.test(hrefOf(a))
+        && PAGE_LABEL.test(labelOf(a)) && !a.closest('.pgfm-card'));
+    if (!anchors.length) return null;
+    const list = anchors[anchors.length - 1].parentElement;
+    const items = [...list.querySelectorAll('a, b')]
+      .filter(node => PAGE_LABEL.test(clean(node.textContent)) && !node.querySelector('a, b'));
+    const input = list.querySelector('input[name="page"]');
+    const numbers = items.map(node => Number(node.textContent)).filter(Number.isFinite);
+    const current = items.find(node => node.tagName === 'B');
+    const find = name => items.find(node => clean(node.textContent) === name);
+    return {
+      list,
+      items,
+      input,
+      current: current ? Number(current.textContent) : Number(input && input.value) || null,
+      total: Math.max(...numbers, input ? Number(input.value) : 0),
+      previous: find('Previous') && find('Previous').href,
+      next: find('Next') && find('Next').href
+    };
+  }
+
+  function buildPager() {
+    const found = readPager();
+    if (!found) return null;
+    const nav = el('nav', 'pgfm-pager');
+    nav.setAttribute('aria-label', 'Pages');
+    let previous = null;
+    if (found.input && found.current) nav.append(el('b', null, String(found.current)));
+    found.items.forEach(node => {
+      const number = Number(node.textContent);
+      if (number && previous && number > previous + 1) nav.append(el('span', null, '…'));
+      if (number) previous = number;
+      nav.append(node);
+    });
+    return Object.assign(found, { nav });
+  }
+
+  /** A list with a page number field stays in its form; a plain list goes below the content. */
+  function placePager(lastItem) {
+    if (!pager) return;
+    if (!pager.input) {
+      lastItem.after(pager.nav);
+      return;
+    }
+    const jump = el('div', 'pgfm-jump');
+    jump.append(...pager.list.querySelectorAll('input'));
+    replaceContent(pager.list, pager.nav, jump);
+  }
+
+  // ---------- pages ----------
+
+  function hideOriginalHeader() {
+    const nav = document.querySelector('div.style3');
+    const logo = document.querySelector('body > table');
+    hide(nav);
+    if (logo && logo.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING) hide(logo);
+    document.querySelectorAll('body > hr, body > form > hr').forEach(hide);
+  }
+
+  function hideDesktopFrame() {
+    const content = document.querySelector('td.bodyline');
+    const row = content.parentElement;
+    [...row.parentElement.children].filter(other => other !== row).forEach(hide);
+    [...row.children].filter(cell => cell !== content).forEach(hide);
+    const menu = content.querySelector('#nav');
+    if (menu) hide(menu.closest('td.bodyline > div'));
+    const subSilverMenu = content.querySelector('table.mainmenu');
+    if (subSilverMenu) hide(subSilverMenu.closest('td.bodyline > table'));
+  }
+
+  function buildTopicPage() {
+    const posts = [...document.querySelectorAll('body > span')].filter(node => node.querySelector('.postbody'));
+    if (!posts.length) {
+      console.warn(LOG, 'no posts recognised on this page');
+      return;
+    }
+    const heading = document.querySelector('p > a.maintitle');
+    const rows = [...document.querySelectorAll('body > p')]
+      .filter(p => p.querySelector('a[href*="mode=newtopic"], a[href*="mode=reply"]'));
+    const lastRow = rows.length > 1 ? rows[rows.length - 1] : null;
+    collectSpilledNodes(posts, lastRow);
+
+    pager = buildPager();
+    const subject = heading ? clean(heading.textContent) : '';
+    if (heading) buildHeading(heading);
+    const top = rows[0] && buildToolbar(rows[0]);
+    posts.forEach(post => attempt('post', () => buildPost(post, subject)));
+    if (lastRow) {
+      const bottom = buildToolbar(lastRow);
+      hide(bottom.crumbs);
+      bottom.actions.append(...top.actions.querySelectorAll('a[href*="view="]'));
+      addTopicSubscriptions(bottom.actions);
+    }
+    placePager(posts[posts.length - 1]);
+  }
+
+  /** Members can watch a topic or add it to their favorites. */
+  function addTopicSubscriptions(actions) {
+    [...document.querySelectorAll('body > p a[href*="watch=topic"], body > p a[href*="favorites.php"]')]
+      .filter(labelOf)
+      .forEach(a => {
+        const row = a.closest('p');
+        actions.append(toButton(a, /[?&]watch=topic/.test(hrefOf(a)) ? 'Watch topic' : ''));
+        if (!clean(row.textContent)) hide(row);
+      });
+  }
+
+  /** Unbalanced tags in a post can end its block early. What spills out belongs to that post. */
+  function collectSpilledNodes(posts, lastRow) {
+    posts.forEach((post, index) => {
+      const end = posts[index + 1] || lastRow;
+      if (!end) return;
+      while (post.nextSibling && post.nextSibling !== end) post.append(post.nextSibling);
+    });
+  }
+
+  /** Title row: the topic or forum name plus its side links such as "Best Posts". */
+  function buildHeading(title) {
+    const row = title.parentElement;
+    const extras = linksIn(row).filter(a => a !== title && !/start=/.test(hrefOf(a)));
+    const h1 = el('h1', 'pgfm-heading');
+    h1.append(title);
+    const side = el('div', 'pgfm-actions');
+    extras.forEach(a => {
+      a.classList.add('pgfm-btn');
+      side.append(a);
+    });
+    replaceContent(row, h1, side);
+  }
+
+  /** A post is a head (author, date), its content and a row of controls, all on one level. */
+  function buildPost(post, topicTitle) {
+    const nodes = [...post.childNodes];
+    const dateIndex = nodes.findIndex(node => node.nodeType === Node.ELEMENT_NODE && /^Posted:/.test(clean(node.textContent)));
+    if (dateIndex < 0) throw new Error('post date not found');
+    const controlIndex = nodes.findIndex((node, index) => index > dateIndex && isPostControl(node));
+    const footIndex = controlIndex < 0 ? nodes.length : controlIndex;
+
+    const body = el('div', 'pgfm-body');
+    body.append(...nodes.slice(dateIndex + 1, footIndex));
+    body.querySelectorAll('td.quote, td.code').forEach(cell => {
+      cell.closest('table').classList.add('pgfm-quote');
+    });
+
+    const foot = buildPostControls(nodes.slice(footIndex));
+    const layout = [...buildPostHead(nodes.slice(0, dateIndex + 1), topicTitle), body, foot];
+    replaceContent(post, ...layout);
+    post.removeAttribute('style');
+    post.classList.add('pgfm-card', 'pgfm-post');
+  }
+
+  function isPostControl(node) {
+    if (node.nodeType !== Node.ELEMENT_NODE || node.querySelector('.postbody')) return false;
+    return node.matches('a[href*="mode=quote"], a[href="#top"]')
+      || !!node.querySelector('a[href="#top"], img[src*="icon_mini_login"], img[src*="lang_english/icon_"]');
+  }
+
+  function buildPostHead(nodes, topicTitle) {
+    const source = el('div');
+    source.append(...nodes);
+    const details = clean(source.textContent);
+    const links = linksIn(source);
+    const author = links.find(a => /mode=viewprofile/.test(hrefOf(a)));
+    const permalink = links.find(a => hasIcon(a, 'icon_minipost'));
+    const anchor = source.querySelector('a[name]');
+    const date = details.match(/Posted:\s*(.+?UTC|.+)/);
+    const subject = details.match(/Post subject:\s*(.*?)\s*Author:/);
+    const name = details.match(/Author:\s*(.*?)\s*(?:Topic Starter|Posted:)/);
+
+    const head = el('div', 'pgfm-post-head');
+    if (author) author.classList.add('pgfm-author');
+    head.append(author || el('span', 'pgfm-author', name ? name[1] : 'Guest'));
+    if (/Topic Starter/.test(details)) head.append(el('span', 'pgfm-tag', 'Topic starter'));
+    if (permalink) {
+      permalink.replaceChildren(el('span', null, date ? date[1] : 'Link to post'));
+      permalink.classList.add('pgfm-date');
+      head.append(permalink);
+    }
+    const layout = anchor ? [anchor, head] : [head];
+    const own = subject ? subject[1].replace(/^(RE:\s*)+/i, '') : '';
+    if (own && own.toLowerCase() !== topicTitle.toLowerCase()) layout.push(el('div', 'pgfm-subject', own));
+    return layout;
+  }
+
+  function buildPostControls(nodes) {
+    const source = el('div', 'pgfm-meta');
+    source.append(...nodes);
+    const foot = el('div', 'pgfm-post-foot');
+    const karma = el('div', 'pgfm-karma');
+    linksIn(source).forEach(a => {
+      const href = hrefOf(a);
+      if (/mode=quote/.test(href)) foot.prepend(toButton(a, 'Quote'));
+      else if (/login\.php/.test(href)) foot.append(toButton(a, 'Log in'));
+      else if (href === '#top') foot.append(toButton(a, 'Top'));
+      else if (/mode=editpost/.test(href)) foot.append(toButton(a, 'Edit'));
+      else if (/mode=delete/.test(href)) foot.append(toButton(a, 'Delete'));
+      else if (/karmapost\.php/.test(href)) karma.append(toKarmaButton(a));
+      else foot.append(toButton(a));
+    });
+    if (karma.childElementCount) {
+      karma.prepend(el('span', null, 'Karma'));
+      foot.append(karma);
+    }
+    source.hidden = !clean(source.textContent).replace(/\[ ?Give a post karma or ?\]/, '');
+    foot.append(source); // text between the buttons stays visible
+    return foot;
+  }
+
+  /** One tap gives karma, so these buttons stand apart from the others. */
+  function toKarmaButton(a) {
+    const positive = /x=applaud/.test(hrefOf(a));
+    const button = toButton(a, positive ? '+' : '−');
+    button.setAttribute('aria-label', positive ? 'Give positive karma' : 'Give negative karma');
+    return button;
+  }
+
+  function buildForumPage() {
+    const heading = document.querySelector('p > a.maintitle');
+    const list = [...document.querySelectorAll('form p')].filter(p => p.querySelector('a.topictitle'));
+    const rows = [...document.querySelectorAll('p')]
+      .filter(p => p.querySelector('a[href*="posting.php"]') && !list.includes(p));
+    buildTopicCards(list);
+    pager = buildPager();
+    if (heading) buildHeading(heading);
+    if (list.length) placePager(list[list.length - 1]);
+    if (rows[0]) buildToolbar(rows[0]);
+    if (rows.length > 1) hide(buildToolbar(rows[rows.length - 1]).crumbs);
+  }
+
+  function buildAllTopicsPage() {
+    const hosts = [...document.querySelectorAll('p.row1 > span')].filter(node => node.querySelector('a[href*="viewtopic.php"]'));
+    buildTopicCards(hosts);
+    pager = buildPager();
+
+    const forms = [...document.querySelectorAll('form[action*="alltopics.php"]')];
+    const top = forms[0];
+    if (top) {
+      const crumbs = el('nav', 'pgfm-crumbs');
+      linksIn(top).filter(a => !/start=/.test(hrefOf(a))).forEach(a => {
+        crumbs.append(/index\.php/.test(hrefOf(a)) ? toShortLink(a, 'Forums') : a);
+      });
+      top.before(el('h1', 'pgfm-heading', 'All topics'), crumbs);
+    }
+    if (pager && forms.length > 1) {
+      hide(top);
+      placePager(hosts[hosts.length - 1]);
+    }
+    const hint = [...document.querySelectorAll('body > span.row1')].find(node => /registered users click/.test(node.textContent));
+    hide(hint);
+  }
+
+  function buildIndexPage() {
+    document.querySelectorAll('body > span.maintitle').forEach(row => {
+      const category = row.querySelector('a.cattitle');
+      if (category) row.classList.add('pgfm-category');
+      else attempt('forum card', () => buildForumCard(row));
+    });
+    const style = document.querySelector('form select[name="template"]');
+    if (style) document.querySelector('body > p:last-of-type').after(style.form);
+    document.querySelectorAll('body > br').forEach(hide);
+  }
+
+  function buildForumCard(row) {
+    const links = linksIn(row);
+    const title = links.find(a => a.classList.contains('forumlink'));
+    if (!title) return;
+    const text = clean(row.textContent);
+    const last = text.match(LAST_POST);
+    const person = links.find(a => /mode=viewprofile/.test(hrefOf(a)));
+    const latest = links.find(a => hasIcon(a, 'latest_reply'));
+    const best = links.filter(a => /alltopics\.php\?mode=/.test(hrefOf(a)));
+    const icon = row.previousElementSibling;
+
+    title.classList.add('pgfm-title');
+    const facts = el('div', 'pgfm-meta');
+    if (last) facts.append(el('span', null, last[1]));
+    if (person) facts.append(person);
+    const foot = el('div', 'pgfm-card-foot');
+    const side = el('div', 'pgfm-meta');
+    side.append(...best);
+    foot.append(side);
+    if (latest) foot.append(toButton(latest, 'Latest'));
+
+    replaceContent(row, title, facts, foot);
+    row.classList.add('pgfm-card');
+    if (icon && icon.tagName === 'IMG') {
+      if (/folder_new/.test(icon.src)) row.classList.add('pgfm-new');
+      hide(icon);
+    }
+  }
+
+  /** Search results come as posts (heading row + text) or as a plain topic list. */
+  function buildSearchResults() {
+    document.querySelectorAll('body > p').forEach(row => {
+      if (!row.querySelector('.topictitle')) return;
+      const content = nodesUntilRule(row);
+      attempt('search result', () => buildResultCard(row, content));
+    });
+    const topics = [...document.querySelectorAll('body > span.maintitle')].filter(row => row.querySelector('a.topictitle'));
+    if (topics.length) {
+      topics.forEach(collectMarkers);
+      buildTopicCards(topics);
+      document.querySelectorAll('body > br').forEach(hide);
+    }
+    pager = buildPager();
+    const cards = document.querySelectorAll('.pgfm-card');
+    if (cards.length) placePager(cards[cards.length - 1]);
+
+    const markRead = document.querySelector('form[action*="mark_read"]');
+    const block = markRead && markRead.closest('span.nav');
+    if (block) {
+      const details = el('details', 'pgfm-more');
+      block.before(details);
+      details.append(el('summary', null, 'Mark this page as read'), block);
+    }
+  }
+
+  /** Bullets and icons stand in front of a result line; they belong to its card. */
+  function collectMarkers(row) {
+    while (row.previousSibling && !['BR', 'HR', 'P'].includes(row.previousSibling.nodeName)) {
+      row.prepend(row.previousSibling);
+    }
+  }
+
+  /** Search results are separated by horizontal rules. */
+  function nodesUntilRule(row) {
+    const nodes = [];
+    for (let node = row.nextSibling; node && node.nodeName !== 'HR'; node = node.nextSibling) {
+      if (node.nodeType === Node.ELEMENT_NODE && node.querySelector('.topictitle')) break;
+      nodes.push(node);
+    }
+    return nodes;
+  }
+
+  function buildResultCard(row, content) {
+    const links = linksIn(row);
+    const title = links.find(a => TOPIC_LINK.test(hrefOf(a)));
+    if (!title) return;
+    const posted = clean(row.textContent).match(new RegExp(`Posted:\\s*(${DATE}|.+?UTC)`, 'i'));
+    const facts = el('div', 'pgfm-meta');
+    const used = [title];
+    [/mode=viewprofile/, /viewforum\.php/].forEach(pattern => {
+      const a = links.find(candidate => pattern.test(hrefOf(candidate)));
+      if (a) {
+        facts.append(a);
+        used.push(a);
+      }
+    });
+    if (posted) facts.append(el('span', null, posted[1]));
+    title.classList.add('pgfm-title');
+    const foot = el('div', 'pgfm-post-foot');
+    links.filter(a => !used.includes(a)).forEach(a => foot.append(toButton(a)));
+    const body = el('div', 'pgfm-body');
+    body.append(...content);
+    replaceContent(row, title, facts, body, foot);
+    row.classList.add('pgfm-card', 'pgfm-post');
+  }
+
+  // ---------- writing posts and private messages ----------
+
+  /** The editor is one table. Its header rows split it into message, attachment and poll. */
+  function buildEditorPage() {
+    const message = document.querySelector(MESSAGE_FIELD);
+    const form = message.form;
+    const table = message.closest('table.forumline');
+    const [main, ...extras] = readSections(table);
+    const notices = [...form.querySelectorAll('table.forumline')].filter(other => other !== table && !table.contains(other));
+
+    const editor = el('div', 'pgfm-card pgfm-editor');
+    const options = [];
+    main.rows.forEach(row => {
+      if (row.contains(message)) editor.append(buildMessageField(row, message));
+      else if (row.querySelector('input[name^="disable_"]')) options.push(buildOptions(row));
+      else if (!row.querySelector('input[name="post"]')) editor.append(buildField(row));
+    });
+    // Preview comes first: the Enter key in a text field triggers the first button of a form.
+    const submit = el('div', 'pgfm-submit');
+    submit.append(...form.querySelectorAll('input[type="submit"][name="preview"], input[type="submit"][name="post"]'));
+    editor.append(submit);
+
+    const layout = [
+      ...notices.map(buildNotice),
+      editor,
+      ...options,
+      ...extras.map(section => buildFold(section.title, section.rows
+        .filter(row => !row.querySelector('input[name="sid"]'))
+        .map(row => row.cells.length > 1 ? buildField(row) : contentOf(row, 'pgfm-hint'))))
+    ];
+    const crumbs = el('nav', 'pgfm-crumbs');
+    crumbs.append(...linksIn(form).filter(a => a.matches('.nav')));
+    crumbs.querySelectorAll('a[href^="index.php"]').forEach(a => toShortLink(a, 'Forums'));
+    [...form.children].forEach(hide);
+    form.prepend(...layout);
+    form.before(el('h1', 'pgfm-heading', main.title), crumbs);
+    hideForumJump();
+    foldScamWarning();
+    document.querySelectorAll('iframe[src*="mode=topicreview"]').forEach(styleTopicReview);
+  }
+
+  function readSections(table) {
+    const sections = [];
+    [...table.rows].forEach(row => {
+      const header = row.querySelector(':scope > th');
+      if (header) sections.push({ title: clean(header.textContent), rows: [] });
+      else if (sections.length) sections[sections.length - 1].rows.push(row);
+    });
+    if (!sections.length) throw new Error('editor header not found');
+    return sections;
+  }
+
+  function contentOf(row, className) {
+    const box = el('div', className);
+    [...row.cells].forEach(cell => box.append(...cell.childNodes));
+    return box;
+  }
+
+  /** A row with a label cell and an input cell becomes a label above its input. */
+  function buildField(row) {
+    const [name, ...cells] = row.cells;
+    const field = el('div', 'pgfm-field');
+    if (!cells.length || name.querySelector('a, img, input, select, textarea')) {
+      field.append(contentOf(row));
+      return field;
+    }
+    const control = el('div', 'pgfm-control');
+    cells.forEach(cell => control.append(...cell.childNodes));
+    collapseSpaces(control);
+    field.append(labelFor(control.querySelector('input:not([type="hidden"]), select, textarea'), clean(name.textContent)), control);
+    return field;
+  }
+
+  /** Non-breaking spaces between buttons would show up as gaps. */
+  function collapseSpaces(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      if (!clean(walker.currentNode.data)) walker.currentNode.data = ' ';
+    }
+  }
+
+  function labelFor(input, text) {
+    const label = el('label', 'pgfm-label', text);
+    if (input) {
+      if (!input.id) input.id = 'pgfm-' + input.name;
+      label.htmlFor = input.id;
+    }
+    return label;
+  }
+
+  function buildMessageField(row, message) {
+    const field = el('div', 'pgfm-field');
+    const tools = el('div', 'pgfm-tools');
+    const panel = buildFormatPanel(row);
+    const more = el('button', 'pgfm-btn', 'More');
+    more.type = 'button';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      more.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    tools.append(...row.querySelectorAll('input[type="button"][name^="addbbcode"]'), more);
+    field.append(labelFor(message, 'Message'), tools, panel, message);
+    return field;
+  }
+
+  /** Smilies, colour and size: useful, but not needed for every post. */
+  function buildFormatPanel(row) {
+    const panel = el('div', 'pgfm-format');
+    panel.hidden = true;
+    const smilies = el('div', 'pgfm-smilies');
+    smilies.append(...row.querySelectorAll('a[href^="javascript:emoticon"]'));
+    panel.append(smilies);
+    const names = { addbbcode18: 'Font colour', addbbcode20: 'Font size' };
+    row.querySelectorAll('select[name^="addbbcode"]').forEach(select => {
+      const box = el('div');
+      box.append(labelFor(select, names[select.name] || 'Format'), select);
+      panel.append(box);
+    });
+    const closeTags = row.querySelector('a[href*="bbstyle(-1)"]');
+    if (closeTags) panel.append(toButton(closeTags, 'Close open tags'));
+    const hint = [...row.querySelectorAll('font')].find(node => clean(node.textContent));
+    if (hint) {
+      hint.removeAttribute('color');
+      hint.classList.add('pgfm-hint');
+      panel.append(hint);
+    }
+    return panel;
+  }
+
+  function buildOptions(row) {
+    const checks = [...row.querySelectorAll('input[type="checkbox"]')].map(input => {
+      const label = el('label', 'pgfm-option');
+      label.append(input, el('span', null, clean(input.closest('tr').textContent)));
+      return label;
+    });
+    const status = el('div', 'pgfm-hint');
+    status.append(...[...row.cells[0].childNodes].slice(1));
+    const fold = buildFold('Options', [...checks, status]);
+    // Editing offers "delete this post" here. That must not be hidden.
+    if (fold.querySelector('input[name="delete"]')) fold.open = true;
+    return fold;
+  }
+
+  /** Collapsed section. It starts open if the forum already filled something in. */
+  function buildFold(title, content) {
+    const fold = el('details', 'pgfm-card pgfm-fold');
+    const body = el('div', 'pgfm-fold-body');
+    body.append(...content);
+    fold.append(el('summary', null, title), body);
+    fold.open = /^Posted/.test(title)
+      || [...body.querySelectorAll('input[type="text"], textarea')].some(input => input.value.trim());
+    return fold;
+  }
+
+  /** Preview or error message above the editor. */
+  function buildNotice(table) {
+    const card = el('section', 'pgfm-card');
+    const header = table.querySelector('th');
+    if (header) card.append(el('h2', 'pgfm-card-title', clean(header.textContent)));
+    [...table.rows]
+      .filter(row => !row.querySelector(':scope > th, :scope > .spaceRow') && (row.querySelector('.postbody') || !row.querySelector('.postdetails')))
+      .forEach(row => card.append(contentOf(row, 'pgfm-body')));
+    return card;
+  }
+
+  /** The earlier posts sit in a frame of their own. It has the same origin, so it can be styled too. */
+  function styleTopicReview(frame) {
+    const apply = () => attempt('topic review', () => {
+      const inner = frame.contentDocument;
+      if (!inner || !inner.querySelector('.postbody') || inner.documentElement.classList.contains('pgfm')) return;
+      addStyles(inner);
+      inner.documentElement.classList.add('pgfm', 'pgfm-light', 'pgfm-page-review');
+      inner.querySelectorAll('hr').forEach(hide);
+      inner.querySelectorAll('.postdetails').forEach(details => {
+        const last = details.lastChild;
+        if (last && last.nodeType === Node.TEXT_NODE) last.data = last.data.replace(/\s*Post subject:\s*$/, '');
+      });
+      inner.querySelectorAll('tr').forEach(row => {
+        if (row.querySelector(':scope > th, :scope > .spaceRow')) hide(row);
+      });
+    });
+    frame.addEventListener('load', apply);
+    apply();
+  }
+
+  // ---------- reading private messages ----------
+
+  function buildMessageListPage() {
+    const form = document.forms.privmsg_list;
+    const table = form.querySelector('table.forumline');
+    const rows = [...table.rows].filter(row => row.querySelector('a[href*="mode=read"]'));
+    const list = el('div');
+    list.append(...rows.map(buildMessageCard));
+    if (!rows.length) list.append(contentOf(table.rows[1], 'pgfm-card'));
+
+    pager = buildPager();
+    const create = el('div', 'pgfm-actions');
+    const newMessage = linksIn(form).find(a => /mode=post$/.test(hrefOf(a)));
+    if (newMessage) create.append(toButton(newMessage, 'New message'));
+
+    const marks = el('div', 'pgfm-actions');
+    marks.append(...linksIn(form).filter(a => /select_switch/.test(hrefOf(a))).map(a => toButton(a)),
+      ...form.querySelectorAll('input[name="save"], input[name="delete"], input[name="deleteall"]'));
+    const period = form.querySelector('select[name="msgdays"]');
+    const filter = el('div', 'pgfm-filter');
+    if (period) filter.append(labelFor(period, 'Show messages from'), period, form.querySelector('input[name="submit_msgdays"]'));
+
+    const quota = [...document.querySelectorAll('body > table .gensmall')]
+      .map(node => clean(node.textContent)).find(text => /box is \d+% full/.test(text) && !/Attachbox/.test(text));
+    const folders = buildFolderTabs();
+    [...form.children].forEach(hide);
+    form.prepend(create, list, ...(rows.length ? [marks] : []), filter);
+    form.before(el('h1', 'pgfm-heading', 'Private messages'), folders);
+    if (quota) filter.after(el('div', 'pgfm-meta', quota));
+    if (pager) list.after(pager.nav);
+    hideForumJump();
+    foldScamWarning();
+  }
+
+  function buildMessageCard(row) {
+    const card = el('div', 'pgfm-card pgfm-mail');
+    const title = linksIn(row).find(a => /mode=read/.test(hrefOf(a)));
+    title.classList.add('pgfm-title');
+    const facts = el('div', 'pgfm-meta');
+    const name = row.querySelector('.name');
+    const person = name && (name.querySelector('a') || name);
+    const date = [...row.querySelectorAll('.postdetails')].find(node => clean(node.textContent));
+    if (person) facts.append(person);
+    if (date) facts.append(date);
+    const text = el('div', 'pgfm-mail-text');
+    text.append(title, facts);
+    card.append(text);
+    const mark = row.querySelector('input[type="checkbox"]');
+    if (mark) {
+      const label = el('label', 'pgfm-mark');
+      mark.setAttribute('aria-label', 'Mark ' + labelOf(title));
+      label.append(mark);
+      card.append(label);
+    }
+    if (row.querySelector('img[src*="folder_new"]')) card.classList.add('pgfm-new');
+    return card;
+  }
+
+  /** Inbox, Sentbox, Outbox and Savebox. The folder that is open has no link in the list view. */
+  function buildFolderTabs() {
+    const tabs = el('nav', 'pgfm-tabs');
+    tabs.setAttribute('aria-label', 'Folders');
+    const icon = document.querySelector('body > table img[src*="msg_inbox"]');
+    if (!icon) return tabs;
+    const source = icon.closest('table');
+    const folder = new URLSearchParams(location.search).get('folder');
+    source.querySelectorAll('.cattitle').forEach(cell => {
+      const tab = cell.querySelector('a') || el('span', null, clean(cell.textContent));
+      if (tab.tagName !== 'A' || hrefOf(tab).endsWith('folder=' + folder)) tab.setAttribute('aria-current', 'page');
+      tabs.append(tab);
+    });
+    hide(source.closest('body > table'));
+    return tabs;
+  }
+
+  function buildMessagePage() {
+    const body = document.querySelector('form table.forumline .postbody');
+    const form = body.closest('form');
+    const table = body.closest('table.forumline');
+    const facts = {};
+    const content = el('div', 'pgfm-body');
+    const foot = el('div', 'pgfm-post-foot');
+    const actions = el('div', 'pgfm-actions');
+    const reply = linksIn(form).find(a => /mode=reply/.test(hrefOf(a)));
+    const quote = linksIn(table).find(a => /mode=quote/.test(hrefOf(a)));
+    if (reply) actions.append(toButton(reply, 'Reply'));
+    if (quote) foot.append(toButton(quote, 'Quote'));
+
+    [...table.rows].forEach(row => {
+      const name = clean(row.cells[0].textContent).match(/^(From|To|Posted|Subject):$/);
+      if (name) facts[name[1]] = clean(row.cells[1].textContent);
+      else if (row.querySelector('input[name="mark[]"]')) actions.append(...row.querySelectorAll('input[type="submit"]'));
+      else if (row.querySelector('img[src*="lang_english/icon_"]')) {
+        foot.append(...linksIn(row).filter(a => a.querySelector('img')).map(a => toButton(a, /viewprofile/.test(hrefOf(a)) ? 'Profile' : '')));
+      } else if (!row.querySelector(':scope > th')) content.append(...contentOf(row).childNodes);
+    });
+
+    const head = el('div', 'pgfm-post-head');
+    head.append(el('span', 'pgfm-author', facts.From || ''), el('span', 'pgfm-date', facts.Posted || ''));
+    const card = el('div', 'pgfm-card pgfm-post');
+    card.append(head, el('div', 'pgfm-meta', facts.To ? 'To ' + facts.To : ''), content, foot);
+
+    const folders = buildFolderTabs();
+    [...form.children].forEach(hide);
+    form.prepend(card, actions);
+    form.before(folders, el('h1', 'pgfm-heading', facts.Subject || pageTitle()));
+    hideForumJump();
+    foldScamWarning();
+  }
+
+  /** The forum list jumps as soon as it changes. The menu covers the same ground. */
+  function hideForumJump() {
+    const jump = document.forms.jumpbox;
+    if (jump) hide(jump.closest('body > table'));
+  }
+
+  /** The admins' scam warning would fill half the screen. One line stays visible, a tap opens the rest. */
+  function foldScamWarning() {
+    document.querySelectorAll('body > br').forEach(hide);
+    const warning = document.querySelector('body > div[style*="antiquewhite"]');
+    if (!warning) return;
+    const fold = el('details', 'pgfm-card pgfm-fold pgfm-warning');
+    warning.before(fold);
+    warning.removeAttribute('style');
+    warning.classList.add('pgfm-fold-body');
+    fold.append(el('summary', null, 'Warning: scam messages and fake logins'), warning);
+  }
+
+  // ---------- site navigation ----------
+
+  function readLightMenu() {
+    const root = document.querySelector('div.style3');
+    if (!root) return [];
+    const groups = [{ name: 'Forum', items: [] }];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.nodeType === Node.TEXT_NODE) {
+        const name = clean(node.data).match(/(Forum|Best of PGF|Members|Other):$/);
+        if (name && !node.parentElement.closest('a')) groups.push({ name: name[1], items: [] });
+      } else if (node.tagName === 'A' && node.getAttribute('href')) {
+        addMenuItem(groups, node);
+      }
+    }
+    const logo = document.querySelector('body > table');
+    if (logo) linksIn(logo).forEach(a => addMenuItem(groups, a));
+    return groups.filter(group => group.items.length);
+  }
+
+  /** Members can choose a style: the default one has drop-down lists, subSilver has link tables. */
+  function readFullMenu() {
+    const groups = [...document.querySelectorAll('a.trigger')].map(trigger => {
+      const list = trigger.parentElement.querySelector('ul');
+      const group = { name: labelOf(trigger), items: [] };
+      if (list) linksIn(list).forEach(a => addMenuItem([group], a));
+      return group;
+    });
+    const account = { name: 'Account', items: [] };
+    document.querySelectorAll('a[href*="login.php"], a[href*="mode=register"]').forEach(a => {
+      if (/^(log ?in|log ?out.*|register)$/i.test(labelOf(a))) addMenuItem([account], a);
+    });
+    document.querySelectorAll('table.mainmenu').forEach(table => {
+      const name = table.querySelector('.menuheader');
+      const group = { name: name ? clean(name.textContent) : 'Forum', items: [] };
+      linksIn(table).forEach(a => addMenuItem([account, group], a));
+      groups.push(group);
+    });
+    return [account, ...groups].filter(group => group.items.length);
+  }
+
+  /** Links whose original label only makes sense next to its neighbours get a full name. */
+  function addMenuItem(groups, a) {
+    const href = hrefOf(a);
+    const fullNames = [
+      [/search_id=topposts.*return_chars=-1/, 'Top posts'],
+      [/search_id=topposts.*return_chars=500/, 'Top posts (short)'],
+      [/search_id=hotposts.*return_chars=-1/, 'Hot posts'],
+      [/search_id=hotposts.*return_chars=500/, 'Hot posts (short)'],
+      [/search_id=newposts&show_results=topics/, 'Topics with new posts'],
+      [/search_id=alltopics/, 'View all topics+'],
+      [/^favorites\.php/, 'Edit favorites'],
+      [/^index\.php$/, 'Forum index'],
+      [/posting\.php\?mode=newtopic/, 'Login problem?']
+    ];
+    const known = fullNames.find(entry => entry[0].test(href));
+    const icon = a.querySelector('img');
+    const label = known ? known[1] : labelOf(a) || (icon && icon.alt) || '';
+    if (!label || href === '#') return;
+    const target = new URL(a.href);
+    const key = target.pathname + target.search;
+    if (groups.some(group => group.items.some(item => item.key === key))) return;
+    groups[groups.length - 1].items.push({ key, label, href: a.href });
+  }
+
+  function buildHeader() {
+    const bar = el('header', 'pgfm-header');
+    const heading = document.querySelector('.pgfm-heading');
+    bar.append(link('/index.php', 'PGF', 'pgfm-home'));
+    bar.append(el('span', 'pgfm-header-title', heading ? clean(heading.textContent) : pageTitle()));
+    if (pager) {
+      const step = el('nav', 'pgfm-step');
+      step.append(stepLink(pager.previous, '‹', 'Previous page'));
+      if (pager.current) step.append(el('span', null, pager.current + ' / ' + pager.total));
+      step.append(stepLink(pager.next, '›', 'Next page'));
+      bar.append(step);
+    }
+    document.body.prepend(bar);
+  }
+
+  function pageTitle() {
+    return clean(document.title.replace(/^Paragliding Forum\s*-\s*/, '').replace(/\s*-\s*new$/, ''));
+  }
+
+  function stepLink(href, symbol, name) {
+    const node = href ? link(href, symbol) : el('span', 'pgfm-off', symbol);
+    if (href) node.setAttribute('aria-label', name);
+    else node.setAttribute('aria-hidden', 'true');
+    return node;
+  }
+
+  function buildBottomBar() {
+    const menu = buildMenu();
+    const bar = el('nav', 'pgfm-bar');
+    bar.setAttribute('aria-label', 'Main');
+    const here = location.pathname.split('/').pop() + location.search;
+    [
+      ['/alltopics.php', 'All topics', 'M4 6h16M4 12h16M4 18h10'],
+      ['/search.php?search_id=newposts&show_results=topics', 'New posts', 'M4 5h16v11H9l-5 4z'],
+      ['/search.php', 'Search', 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l5 5']
+    ].forEach(([href, text, path]) => {
+      const a = link(href, null);
+      a.append(icon(path), el('span', null, text));
+      if (here === href.slice(1)) a.setAttribute('aria-current', 'page');
+      bar.append(a);
+    });
+    const button = el('button');
+    button.type = 'button';
+    button.append(icon('M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z'), el('span', null, 'Menu'));
+    button.addEventListener('click', () => menu.showModal());
+    bar.append(button);
+    document.body.append(bar, menu);
+  }
+
+  function icon(path) {
+    const space = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(space, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const shape = document.createElementNS(space, 'path');
+    shape.setAttribute('d', path);
+    svg.append(shape);
+    return svg;
+  }
+
+  function buildMenu() {
+    const dialog = el('dialog', 'pgfm-menu');
+    dialog.setAttribute('aria-label', 'Menu');
+    const close = el('button', 'pgfm-btn', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', () => dialog.close());
+    const sheet = el('div', 'pgfm-sheet');
+    sheet.append(close);
+    menuGroups.forEach(group => {
+      const list = el('ul');
+      group.items.forEach(item => {
+        const entry = el('li');
+        entry.append(link(item.href, item.label));
+        list.append(entry);
+      });
+      sheet.append(el('h2', null, group.name), list);
+    });
+    dialog.append(sheet);
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close(); // tap outside the sheet
+    });
+    return dialog;
+  }
+
+  /** The layout changed after loading, so jump to the linked post again. */
+  function scrollToHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id || id === 'top') return;
+    const target = document.getElementsByName(id)[0] || document.getElementsByName(id.replace(/^p/, ''))[0];
+    if (target) target.scrollIntoView();
+  }
+})();
