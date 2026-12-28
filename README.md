@@ -32,7 +32,7 @@ You need two things: a free helper app or add-on that can run scripts, and the s
 2. Open the iPhone **Settings**, then **Apps** > **Safari** > **Extensions**, and turn on **Userscripts**. On older iOS versions, Safari is directly in the Settings list.
 3. Open this link **in Safari**: [**pgf-mobile.user.js**](https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js). You will see a page full of code. That is correct.
 4. Tap the page menu button in the address bar (on the iPad: the puzzle icon) and choose **Userscripts**. If Safari asks for permission, allow it for one day.
-5. Userscripts offers to install the script. Confirm.
+5. Userscripts offers to install the script. Tap the **Install** button at the bottom of its window. The button can be cut off at the lower edge, so scroll down or pull the window up. **Careful:** the blue check mark at the top only closes the window, it does not install anything.
 6. Open [paraglidingforum.com](https://www.paraglidingforum.com) in Safari. Tap the page menu button again, choose **Userscripts** and select **Always Allow** for this website.
 7. Reload the page.
 
@@ -110,7 +110,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Update or remove it
 
-**Update:** open the script link from the setup steps again and confirm. Your script app may also do this by itself.
+**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself.
 
 **Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before.
 
