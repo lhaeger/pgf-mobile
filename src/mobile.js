@@ -46,6 +46,7 @@
     };
     if (builders[page]) attempt(page, builders[page]);
     else console.info(LOG, 'no layout for this page, basic styling only:', location.pathname);
+    attempt('quotes', markQuotes);
   } else {
     if (template === 'full') attempt('page frame', hideDesktopFrame);
     console.info(LOG, 'template "' + template + '": basic styling only');
@@ -162,6 +163,13 @@
     rest.hidden = true;
     rest.append(...host.childNodes);
     host.append(...layout, rest);
+  }
+
+  /** Quotes and code have a fixed light background. The class gives them the page colours. */
+  function markQuotes() {
+    document.querySelectorAll('.pgfm-body :is(td.quote, td.code)').forEach(cell => {
+      cell.closest('table').classList.add('pgfm-quote');
+    });
   }
 
   function hide(node) {
@@ -429,9 +437,6 @@
 
     const body = el('div', 'pgfm-body');
     body.append(...nodes.slice(dateIndex + 1, footIndex));
-    body.querySelectorAll('td.quote, td.code').forEach(cell => {
-      cell.closest('table').classList.add('pgfm-quote');
-    });
 
     const foot = buildPostControls(nodes.slice(footIndex));
     const layout = [...buildPostHead(nodes.slice(0, dateIndex + 1), topicTitle), body, foot];

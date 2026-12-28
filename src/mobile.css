@@ -349,14 +349,15 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
   height: auto;
 }
 
-.pgfm .pgfm-body .pgfm-quote {
+/* The doubled class wins over the table reset of the editor page (preview). */
+.pgfm .pgfm-body .pgfm-quote.pgfm-quote {
   margin: 8px 0;
   padding: 6px 10px;
   border-left: 3px solid var(--line);
   background: var(--sunken);
 }
 
-.pgfm .pgfm-body .pgfm-quote :is(td, .genmed) {
+.pgfm .pgfm-body .pgfm-quote.pgfm-quote :is(td, .genmed) {
   padding: 0;
   border: 0;
   background: none;
