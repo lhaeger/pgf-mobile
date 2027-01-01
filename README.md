@@ -8,6 +8,8 @@ Makes [paraglidingforum.com](https://www.paraglidingforum.com) comfortable to re
 
 More pictures: [all topics](screenshots/alltopics.png), [forum index](screenshots/index.png), [dark mode](screenshots/topic-dark.png), [writing a reply](screenshots/reply.png)
 
+Posts also take less scrolling: extra empty lines are removed, and long quotes are cut to five lines. Tap **Show full quote** to read the rest.
+
 This is a small script that runs in **your** browser and rearranges the pages there. Nothing changes on the forum itself, and nobody else sees a difference. It is a private project by a forum member, not an official part of the forum.
 
 **It is a test version.** Your feedback decides what gets better next.

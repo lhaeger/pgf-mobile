@@ -48,6 +48,8 @@
     if (builders[page]) attempt(page, builders[page]);
     else console.info(LOG, 'no layout for this page, basic styling only:', location.pathname);
     attempt('quotes', markQuotes);
+    attempt('line breaks', () => document.querySelectorAll('.pgfm-body').forEach(tidyLineBreaks));
+    attempt('long quotes', foldLongQuotes);
   } else {
     if (template === 'full') attempt('page frame', hideDesktopFrame);
     console.info(LOG, 'template "' + template + '": basic styling only');
@@ -177,6 +179,81 @@
     document.querySelectorAll('.pgfm-body :is(td.quote, td.code)').forEach(cell => {
       cell.closest('table').classList.add('pgfm-quote');
     });
+  }
+
+  /**
+   * Several line breaks in a row become one with a small gap. Breaks at the start of a block,
+   * for example after a quote, only add empty space and are hidden. Code keeps its blank lines.
+   */
+  function tidyLineBreaks(body) {
+    let atBlockStart = true;
+    let breaks = [];
+
+    const startBlock = () => {
+      atBlockStart = true;
+      breaks = [];
+    };
+    const addContent = () => {
+      if (breaks.length > 1) breaks[0].after(el('span', 'pgfm-gap'));
+      atBlockStart = false;
+      breaks = [];
+    };
+    const addBreak = node => {
+      if (atBlockStart || breaks.length) hide(node);
+      if (!atBlockStart) breaks.push(node);
+    };
+    const visit = node => {
+      if (node.nodeType === Node.TEXT_NODE && clean(node.data)) addContent();
+      if (node.nodeType !== Node.ELEMENT_NODE || node.matches('script, style, [hidden]')) return;
+      if (node.matches('br')) addBreak(node);
+      else if (node.matches('img, iframe, video, audio, object, embed, input, select, textarea, button')) addContent();
+      else {
+        const isBlock = node.matches('table, tr, td, th, p, div, ul, ol, li, blockquote, center, pre, hr');
+        if (isBlock) startBlock();
+        if (!node.matches('td.code, pre')) [...node.childNodes].forEach(visit);
+        if (isBlock) startBlock();
+      }
+    };
+    [...body.childNodes].forEach(visit);
+  }
+
+  /** Images and the new viewport change the height of a quote, so it is checked again later. */
+  function foldLongQuotes() {
+    let width = window.innerWidth;
+    const check = () => attempt('long quotes', () => {
+      document.querySelectorAll('.pgfm-body .pgfm-quote').forEach(foldIfLong);
+    });
+    check();
+    window.addEventListener('load', check);
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === width) return; // only the browser's toolbar moved
+      width = window.innerWidth;
+      check();
+    });
+  }
+
+  /** Shortens a quote that is higher than two thirds of the screen. Quotes inside it fold with it. */
+  function foldIfLong(quote) {
+    const text = quote.querySelector('td.quote');
+    if (!text || quote.parentElement.closest('.pgfm-quote') || quote.querySelector('.pgfm-quote-toggle')) return;
+    const box = quote.getBoundingClientRect();
+    const isScrolledPast = window.scrollY > 0 && box.bottom < 0; // folding it would move the text being read
+    if (isScrolledPast || box.height <= window.innerHeight * 2 / 3) return;
+
+    const toggle = el('button', 'pgfm-btn pgfm-quote-toggle');
+    toggle.type = 'button';
+    const setOpen = open => {
+      quote.classList.toggle('pgfm-folded', !open);
+      toggle.textContent = open ? 'Show less' : 'Show full quote';
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => {
+      const open = quote.classList.contains('pgfm-folded');
+      setOpen(open);
+      if (!open) quote.scrollIntoView({ block: 'nearest' });
+    });
+    setOpen(false);
+    text.after(toggle);
   }
 
   function hide(node) {

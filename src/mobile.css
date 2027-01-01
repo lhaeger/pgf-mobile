@@ -365,6 +365,23 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
   font-size: 15px;
 }
 
+.pgfm .pgfm-gap { display: block; height: 8px; }
+
+/* Five lines of the quote text, the last one fades out */
+.pgfm .pgfm-folded > tbody > tr > td.quote {
+  max-height: calc(5 * 1.55em);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.55em), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 1.55em), transparent);
+}
+
+.pgfm .pgfm-body .pgfm-quote-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+}
+
 /* Attachment boxes */
 .pgfm .pgfm-body table.attachtable {
   margin: 10px 0;
