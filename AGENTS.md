@@ -26,6 +26,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 ## Pitfalls
 
 - **Dates differ.** Guests see `13:05 UTC`, members the format from their profile, for example `1:05 pm`. Use the `DATE` pattern.
+- **Guests and members get different form fields.** The style selector is `template` for guests and `fpage_theme` for members. Check both versions of a page.
 - **`.bodyline` is ambiguous.** Only `td.bodyline` marks the desktop template. The phone inbox contains a `table.bodyline`.
 - **A cookie turns phone detection off.** With `phpbb2mysql_style` set, a phone gets a desktop template: the style of the account, or for guests the one in the cookie. Without it, phones get the light template.
 - **Desktop styles differ.** The guest style has `#nav` and `a.trigger` menus, subSilver has `table.mainmenu`.

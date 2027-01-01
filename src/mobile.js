@@ -681,8 +681,8 @@
       else attempt('forum card', () => buildForumCard(row));
     });
     // Pointless here: the phone layout looks the same with every style. The choice would only
-    // change the style on the member's computer.
-    const style = document.querySelector('form select[name="template"]');
+    // change the style on the member's computer. Guests get the first field name, members the second.
+    const style = document.querySelector('form select:is([name="template"], [name="fpage_theme"])');
     if (style) hide(style.closest('form'));
     document.querySelectorAll('body > br').forEach(hide);
   }
