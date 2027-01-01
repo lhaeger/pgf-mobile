@@ -255,8 +255,7 @@
     const text = quote.querySelector('td.quote');
     if (!text || quote.parentElement.closest('.pgfm-quote') || quote.querySelector('.pgfm-quote-toggle')) return;
     const box = quote.getBoundingClientRect();
-    const isScrolledPast = window.scrollY > 0 && box.bottom < 0; // folding it would move the text being read
-    if (isScrolledPast || box.height <= visibleHeight() * 2 / 3) return;
+    if (box.height <= visibleHeight() * 2 / 3) return;
 
     const toggle = el('button', 'pgfm-btn pgfm-quote-toggle');
     toggle.type = 'button';
@@ -272,6 +271,9 @@
     });
     setOpen(false);
     text.after(toggle);
+
+    // A page can open further down, at a newer post. The text below the quote stays where it is then.
+    if (box.top < 0) window.scrollBy({ top: quote.getBoundingClientRect().bottom - box.bottom, behavior: 'instant' });
   }
 
   function hide(node) {
