@@ -1,10 +1,10 @@
 /*
  * Mobile skin for paraglidingforum.com (phpBB2).
  *
- * Guests on phones get the "ultraLite" template, chosen by the server from the user agent.
- * Signed-in members get the style saved in their account on every device, so a phone can
- * receive a desktop template too. On phones both are rebuilt into cards here. Tablets keep
- * the tables. They lose the fixed-width frame and get the new header and bottom bar.
+ * The server sends phones the "ultraLite" template, chosen from the user agent. Once a visitor
+ * has used "Change Style", a cookie turns that off and the phone receives a desktop template.
+ * On phones both are rebuilt into cards here. Tablets keep the tables. They lose the
+ * fixed-width frame and get the new header and bottom bar.
  *
  * Original links and form fields are moved, never re-implemented. Whatever is left
  * over (separators, duplicate links) stays in the page inside a hidden element.
@@ -1377,7 +1377,7 @@
       if (name) facts[name[1]] = clean(row.cells[1].textContent);
       else if (row.querySelector('input[name="mark[]"]')) actions.append(...row.querySelectorAll('input[type="submit"]'));
       else if (row.querySelector('img[src*="lang_english/icon_"]')) {
-        foot.append(...linksIn(row).filter(a => a.querySelector('img')).map(a => toButton(a, /viewprofile/.test(hrefOf(a)) ? 'Profile' : '')));
+        foot.append(...linksIn(row).filter(a => a.querySelector('img')).map(a => toButton(a, profileLabel(a))));
       } else if (!row.querySelector(':scope > th')) content.append(...contentOf(row).childNodes);
     });
 
@@ -1392,6 +1392,12 @@
     form.before(folders, el('h1', 'pgfm-heading', facts.Subject || pageTitle()));
     hideForumJump();
     foldScamWarning();
+  }
+
+  /** The icons of the forum profile and the pilot profile have the same description. */
+  function profileLabel(a) {
+    if (/mode=viewprofile/.test(hrefOf(a))) return 'Profile';
+    return /op=pilot_profile/.test(hrefOf(a)) ? 'Pilot profile' : '';
   }
 
   /** The forum list jumps as soon as it changes. The menu covers the same ground. */

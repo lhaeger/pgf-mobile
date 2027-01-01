@@ -400,7 +400,7 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
 .pgfm .pgfm-body .attachtable td.attachheader { background: var(--sunken); }
 .pgfm .pgfm-body .attachtable :is(.gen, .genmed) { font-size: 14px; }
 
-.pgfm .pgfm-post-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.pgfm .pgfm-post-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-left: -10px; }
 .pgfm .pgfm-post-foot:empty { display: none; }
 .pgfm .pgfm-post-foot .pgfm-meta { align-self: center; }
 
@@ -411,7 +411,7 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
   font-size: 14px;
 }
 
-.pgfm .pgfm-post-foot .pgfm-btn:first-child { margin-left: -10px; }
+.pgfm .pgfm-post-foot > .pgfm-meta:first-child { margin-left: 10px; }
 
 .pgfm .pgfm-karma {
   display: flex;

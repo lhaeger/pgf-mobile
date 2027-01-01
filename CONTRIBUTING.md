@@ -16,9 +16,9 @@ There are no dependencies. The build needs a shell and `python3`.
 
 ## How it works
 
-The forum runs a modified phpBB2. Guests get a page template by browser type. Signed-in members get the style saved in their account on every device, also on a phone.
+The forum runs a modified phpBB2. Phones get the light template, chosen by browser type. This stops once the browser has the cookie `phpbb2mysql_style`, which "Change Style" leaves behind. Guests then get the style from the cookie, and signed-in members the style saved in their account, also on a phone.
 
-- **The light template** (ultraLite) is what guests get on phones. The script rebuilds these pages into cards (`pgfm-light`).
+- **The light template** (ultraLite) is what phones get without that cookie. The script rebuilds these pages into cards (`pgfm-light`).
 - **Desktop templates on a phone** (p19, subSilver, Modern) get the same layout, and the page then counts as `pgfm-light`. `buildDesktopList()` reads the tables of topics, forums, all topics, the index and search results. All other pages have the same content as the light template. `unwrapDesktopPage()` hides their header and frame, then the light builders take over.
 - **Desktop templates on a tablet** stay as they are (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. The desktop styles differ in the page frame and menus, not in the tables with the content. Don't change the style of an account just to test something.
 - **Desktop computers** are left alone. The script stops before it changes anything.

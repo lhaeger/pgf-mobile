@@ -6,7 +6,7 @@ For the admins of paraglidingforum.com. Today everyone has to install the script
 
 ## What it is, and what it is not
 
-The forum already has simplified pages for phones (the "ultraLite" style). Guests get them automatically, signed-in members get the style from their account. The script rearranges the pages in the visitor's browser. It is not a new forum style, and it does not touch PHP code or the database. Desktop computers see no change.
+The forum already has simplified pages for phones (the "ultraLite" style). Phones get them automatically, until someone uses "Change Style" on the phone. From then on, the phone gets the desktop pages. The script rearranges the pages in the visitor's browser. It is not a new forum style, and it does not touch PHP code or the database. Desktop computers see no change.
 
 It does not solve the forum's bigger problem either: the old phpBB and PHP versions stay as they are. It makes the time until a new platform more comfortable.
 
@@ -27,7 +27,7 @@ It does not solve the forum's bigger problem either: the old phpBB and PHP versi
 2. Make sure the web server's own user cannot change the file. It runs on every page a member sees, so only admins should be able to edit it.
 3. Find the page headers. In a standard phpBB2 this is `overall_header.tpl` in each folder under `templates/`. The change belongs right before `</head>`:
    - in the phone style (`ultraLite`)
-   - in every desktop style members can select, for example `p19` and `subSilver`, because iPads and signed-in members on phones receive the desktop pages
+   - in every desktop style members can select, for example `p19` and `subSilver`, because iPads, and phones on which "Change Style" was used, can receive the desktop pages
 4. Keep a copy of each file you change.
 
 **Leave these alone:**

@@ -27,7 +27,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 
 - **Dates differ.** Guests see `13:05 UTC`, members the format from their profile, for example `1:05 pm`. Use the `DATE` pattern.
 - **`.bodyline` is ambiguous.** Only `td.bodyline` marks the desktop template. The phone inbox contains a `table.bodyline`.
-- **The account's style wins.** Signed-in members can get a desktop template on a phone. The user agent only decides for guests.
+- **A cookie turns phone detection off.** With `phpbb2mysql_style` set, a phone gets a desktop template: the style of the account, or for guests the one in the cookie. Without it, phones get the light template.
 - **Desktop styles differ.** The guest style has `#nav` and `a.trigger` menus, subSilver has `table.mainmenu`.
 - **A topic can contain a reply form** on the desktop template. The form alone does not make an editor page.
 - **Button order matters.** Enter in a text field triggers the first submit button of a form, so Preview comes before Submit.
