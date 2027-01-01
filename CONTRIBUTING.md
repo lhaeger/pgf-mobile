@@ -16,10 +16,11 @@ There are no dependencies. The build needs a shell and `python3`.
 
 ## How it works
 
-The forum runs a modified phpBB2 and picks its page template by browser type:
+The forum runs a modified phpBB2. Guests get a page template by browser type. Signed-in members get the style saved in their account on every device, also on a phone.
 
-- **Phones** get a light template (`pgfm-light`). The script rebuilds these pages into cards.
-- **Tablets**, and phones that request the desktop website, get the desktop template (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. Members can choose between desktop styles with different markup. The choice appears to be stored in the account, so it applies to all devices. Never change it to test something.
+- **The light template** (ultraLite) is what guests get on phones. The script rebuilds these pages into cards (`pgfm-light`).
+- **Desktop templates on a phone** (p19, subSilver) get the same cards for topics, forums, all topics and the index. `buildFromDesktopPage()` reads the tables, and the page then counts as `pgfm-light`. Other pages are not converted yet and are handled like on tablets.
+- **Desktop templates on a tablet** stay as they are (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. The desktop styles differ in the page frame and menus, not in the tables with the content. Don't change the style of an account just to test something.
 - **Desktop computers** are left alone. The script stops before it changes anything.
 
 `detectPage()` decides which page it is, and each page type has one function that builds its layout. Unknown pages only get basic styling.
@@ -79,6 +80,7 @@ There is no test forum, so please be considerate:
 | Safari's engine on macOS | Public pages at phone and tablet width. Reply form, inbox and message with copies of the pages |
 | Chromium with phone emulation, signed in | Topic, lists, reply, quote, edit, new topic, preview, private messages |
 | Chromium at tablet width, signed in | Reply, inbox and topic in the subSilver style |
+| Safari's engine on macOS at phone width, signed out | Topic, forum, all topics and index in the p19 and subSilver styles, compared with the light template |
 | Real phones, Firefox and Edge on Android | Not yet |
 | Sending posts and messages, attachments, polls, karma | Not yet |
 

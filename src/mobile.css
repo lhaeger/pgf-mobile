@@ -402,6 +402,7 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
 
 .pgfm .pgfm-post-foot { display: flex; flex-wrap: wrap; gap: 8px; }
 .pgfm .pgfm-post-foot:empty { display: none; }
+.pgfm .pgfm-post-foot .pgfm-meta { align-self: center; }
 
 .pgfm .pgfm-post-foot .pgfm-btn {
   padding: 0 10px;
@@ -709,14 +710,9 @@ html.pgfm .copyright a { color: var(--muted); font-size: 13px; }
 html.pgfm a.toolbox { display: inline-flex; align-items: center; min-height: 44px; }
 html.pgfm a.toolbox font { font-size: 14px; }
 
-/* ---------- full desktop template (narrow screens only) ---------- */
+/* ---------- full desktop template: tablets, and pages without a layout of their own ---------- */
 
 html.pgfm-full { --side: 0px; }
-
-.pgfm .pgfm-desktop-hint { display: flex; align-items: center; gap: 12px; margin: 10px; font-size: 15px; }
-.pgfm .pgfm-desktop-hint[hidden] { display: none; }
-.pgfm .pgfm-desktop-hint p { flex: 1; margin: 0; }
-
 html.pgfm-full body > table { width: 100%; }
 html.pgfm-full .name { overflow-wrap: normal; }
 

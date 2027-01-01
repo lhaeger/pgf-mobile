@@ -17,7 +17,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 
 - `src/mobile.js`: one function scope. Setup runs at the top, everything below is function declarations.
   - `detectTemplate()` returns `light`, `full` or `unknown`; `detectPage()` returns the page type.
-  - The `builders` map connects a page type to its `build...Page()` function. It is used for the light template only.
+  - The `builders` map connects a page type to its `build...Page()` function for the light template. `buildFromDesktopPage()` has its own map for desktop templates on phones. Both share the `draw...()` functions.
   - Helpers to reuse: `attempt`, `el`, `clean`, `linksIn`, `toButton`, `replaceContent`, `hide`.
 - `src/mobile.css`: colours are variables on `html.pgfm`, with dark values in one media query. Use the variables, never fixed colours.
 - `build.sh`: holds the userscript header, including `@version`.
@@ -27,6 +27,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 
 - **Dates differ.** Guests see `13:05 UTC`, members the format from their profile, for example `1:05 pm`. Use the `DATE` pattern.
 - **`.bodyline` is ambiguous.** Only `td.bodyline` marks the desktop template. The phone inbox contains a `table.bodyline`.
+- **The account's style wins.** Signed-in members can get a desktop template on a phone. The user agent only decides for guests.
 - **Desktop styles differ.** The guest style has `#nav` and `a.trigger` menus, subSilver has `table.mainmenu`.
 - **A topic can contain a reply form** on the desktop template. The form alone does not make an editor page.
 - **Button order matters.** Enter in a text field triggers the first submit button of a form, so Preview comes before Submit.
