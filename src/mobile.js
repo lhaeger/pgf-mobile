@@ -222,19 +222,20 @@
     [...body.childNodes].forEach(visit);
   }
 
-  /** Images and the new viewport change the height of a quote, so it is checked again later. */
+  /** Images and the new viewport change the height of a quote, so it is checked again whenever the page size changes. */
   function foldLongQuotes() {
-    let width = window.innerWidth;
     const check = () => attempt('long quotes', () => {
       document.querySelectorAll('.pgfm-body .pgfm-quote').forEach(foldIfLong);
     });
     check();
-    window.addEventListener('load', check);
-    window.addEventListener('resize', () => {
-      if (window.innerWidth === width) return; // only the browser's toolbar moved
-      width = window.innerWidth;
-      check();
-    });
+    new ResizeObserver(check).observe(document.body);
+  }
+
+  /** While a page loads, iOS can report the height of the old 980 pixel wide viewport. The screen is the upper limit. */
+  function visibleHeight() {
+    const isLandscape = matchMedia('(orientation: landscape)').matches;
+    const screenHeight = isLandscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    return Math.min(window.innerHeight, screenHeight);
   }
 
   /** Shortens a quote that is higher than two thirds of the screen. Quotes inside it fold with it. */
@@ -243,7 +244,7 @@
     if (!text || quote.parentElement.closest('.pgfm-quote') || quote.querySelector('.pgfm-quote-toggle')) return;
     const box = quote.getBoundingClientRect();
     const isScrolledPast = window.scrollY > 0 && box.bottom < 0; // folding it would move the text being read
-    if (isScrolledPast || box.height <= window.innerHeight * 2 / 3) return;
+    if (isScrolledPast || box.height <= visibleHeight() * 2 / 3) return;
 
     const toggle = el('button', 'pgfm-btn pgfm-quote-toggle');
     toggle.type = 'button';
