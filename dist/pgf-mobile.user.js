@@ -2,7 +2,7 @@
 // @name         PGF mobile
 // @namespace    https://github.com/lhaeger/pgf-mobile
 // @description  Phone layout for paraglidingforum.com
-// @version      0.3.0
+// @version      0.3.1
 // @license      MIT
 // @homepageURL  https://github.com/lhaeger/pgf-mobile
 // @supportURL   https://github.com/lhaeger/pgf-mobile/issues
@@ -654,11 +654,9 @@
       if (category) row.classList.add('pgfm-category');
       else attempt('forum card', () => buildForumCard(row));
     });
+    // Phones always get this template. The choice would only change the style on the member's computer.
     const style = document.querySelector('form select[name="template"]');
-    if (style) {
-      style.form.append(el('p', 'pgfm-hint', 'If you are signed in, this changes the style on all your devices, including your computer.'));
-      document.querySelector('body > p:last-of-type').after(style.form);
-    }
+    if (style) hide(style.closest('form'));
     document.querySelectorAll('body > br').forEach(hide);
   }
 
