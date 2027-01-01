@@ -13,6 +13,7 @@
   'use strict';
 
   const CSS = '__PGFM_CSS__';
+  const VERSION = '__PGFM_VERSION__';
   const LOG = '[pgf-mobile]';
   const TOPIC_LINK = /viewtopic\.php\?t=\d+/;
   const MESSAGE_FIELD = 'form[name="post"] textarea[name="message"]';
@@ -63,6 +64,7 @@
   }
   attempt('header', buildHeader);
   attempt('bottom bar', buildBottomBar);
+  attempt('version', showVersion);
   attempt('scroll', scrollToHash);
 
   function buildPage(builders) {
@@ -115,6 +117,15 @@
     meta.name = 'viewport';
     meta.content = 'width=device-width, initial-scale=1, viewport-fit=cover';
     document.head.append(meta);
+  }
+
+  /** Below the "Powered by phpBB" line, to see at a glance which version is running. */
+  function showVersion() {
+    (findCopyright() || root).append(el('div', 'pgfm-version', 'PGF mobile ' + VERSION));
+  }
+
+  function findCopyright() {
+    return [...document.querySelectorAll('span.copyright')].pop();
   }
 
   function addStyles(target = document) {
@@ -730,7 +741,7 @@
     const content = builders[page] && builders[page]();
     if (!content) return false;
     const main = el('main');
-    main.append(...content);
+    main.append(...content, ...readDesktopFooter());
     [...document.body.childNodes].forEach(node => {
       if (node.nodeType === Node.ELEMENT_NODE) hide(node);
       if (node.nodeType !== Node.TEXT_NODE || !clean(node.data)) return;
@@ -742,6 +753,13 @@
     document.body.append(main);
     useLightStyles();
     return true;
+  }
+
+  /** The copyright lines and the links to the privacy policy and the imprint. */
+  function readDesktopFooter() {
+    return [findCopyright(), document.querySelector('a.toolbox[href*="privacy"]')]
+      .map(node => node && node.closest('div[align="center"]'))
+      .filter(Boolean);
   }
 
   /**

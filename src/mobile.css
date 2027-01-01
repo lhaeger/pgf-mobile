@@ -716,7 +716,10 @@ html.pgfm-light.pgfm-page-review td.quote.quote {
 }
 
 html.pgfm .copyright,
-html.pgfm .copyright a { color: var(--muted); font-size: 13px; }
+html.pgfm .copyright a,
+html.pgfm .pgfm-version { color: var(--muted); font-size: 13px; }
+
+html.pgfm .pgfm-version { margin-top: 8px; text-align: center; }
 
 html.pgfm a.toolbox { display: inline-flex; align-items: center; min-height: 44px; }
 html.pgfm a.toolbox font { font-size: 14px; }

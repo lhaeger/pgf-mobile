@@ -101,6 +101,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 [Open an issue](https://github.com/lhaeger/pgf-mobile/issues/new) (needs a free GitHub account) or send me a PM on PGF. Please include:
 
 - your phone and browser, for example "Pixel 8, Firefox"
+- the version, for example "PGF mobile 0.5.3". It is at the very bottom of every forum page, below "Powered by phpBB"
 - the address of the page
 - what you expected and what happened instead
 - a screenshot, if you can. **Hide private messages and anything else that is personal.** Issues are public.
@@ -114,7 +115,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Update or remove it
 
-**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself.
+**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the very bottom of every forum page.
 
 **Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before.
 
