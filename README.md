@@ -19,9 +19,11 @@ This is a small script that runs in **your** browser and rearranges the pages th
 | Phone | Browser | |
 |---|---|---|
 | iPhone, iPad | Safari | ✅ Yes |
-| iPhone, iPad | Firefox, Chrome and others | ❌ No, please use Safari |
+| iPhone, iPad | Orion, Gear, Tweed | ❔ May work, not tested |
+| iPhone, iPad | Firefox, Chrome, Edge and others | ❌ No, please use Safari |
 | Android | Firefox | 🧪 Should work, testers wanted |
 | Android | Edge | 🧪 Should work, testers wanted |
+| Android | Vivaldi, Cromite, Quetta, Lemur | ❔ May work, not tested |
 | Android | Chrome | ❌ No, please use Firefox or Edge |
 
 On an iPad the forum normally sends its desktop pages. The script helps less there: it adds the navigation bar and larger input fields, but the text stays small.
@@ -72,6 +74,23 @@ You need two things: a free helper app or add-on that can run scripts, and the s
 3. Delete what is in there, paste the copied text and save.
 
 </details>
+
+## Other browsers that may work
+
+Nobody has tried the script in these browsers yet. They are said to run scripts, either by themselves or with an add-on:
+
+| Phone | Browser | What runs the script |
+|---|---|---|
+| iPhone, iPad | Orion | Add-on, for example Violentmonkey |
+| iPhone, iPad | Gear | Built in |
+| iPhone, iPad | Tweed | Add-on Tampermonkey |
+| Android | Vivaldi (version 8.2 or newer) | Add-on, for example Tampermonkey |
+| Android | Cromite | Built in |
+| Android | Quetta, Lemur | Add-on, for example Tampermonkey |
+
+Add the [script link](https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js) in the browser or its add-on, then open the forum. There are no step-by-step instructions yet. If you get it running, or if it fails, [please tell me](#something-looks-wrong).
+
+You log in to the forum in this browser, so only use one you trust.
 
 ## Did it work?
 
