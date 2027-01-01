@@ -695,6 +695,11 @@ html.pgfm a.toolbox font { font-size: 14px; }
 /* ---------- full desktop template (narrow screens only) ---------- */
 
 html.pgfm-full { --side: 0px; }
+
+.pgfm .pgfm-desktop-hint { display: flex; align-items: center; gap: 12px; margin: 10px; font-size: 15px; }
+.pgfm .pgfm-desktop-hint[hidden] { display: none; }
+.pgfm .pgfm-desktop-hint p { flex: 1; margin: 0; }
+
 html.pgfm-full body > table { width: 100%; }
 html.pgfm-full .name { overflow-wrap: normal; }
 

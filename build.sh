@@ -13,7 +13,7 @@ HEADER = """// ==UserScript==
 // @name         PGF mobile
 // @namespace    https://github.com/lhaeger/pgf-mobile
 // @description  Phone layout for paraglidingforum.com
-// @version      0.2.1
+// @version      0.2.2
 // @license      MIT
 // @homepageURL  https://github.com/lhaeger/pgf-mobile
 // @supportURL   https://github.com/lhaeger/pgf-mobile/issues

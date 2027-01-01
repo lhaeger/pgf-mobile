@@ -22,7 +22,7 @@ This is a small script that runs in **your** browser and rearranges the pages th
 | Android | Edge | 🧪 Should work, testers wanted |
 | Android | Chrome | ❌ No, please use Firefox or Edge |
 
-On an iPad the forum sends its desktop pages. The script helps less there: it adds the navigation bar and larger input fields, but the text stays small.
+On an iPad the forum normally sends its desktop pages. The script helps less there: it adds the navigation bar and larger input fields, but the text stays small. For the full phone layout, open the page menu in Safari and choose **Request Mobile Website**.
 
 You need two things: a free helper app or add-on that can run scripts, and the script itself. Setting it up takes a few minutes.
 
@@ -80,6 +80,13 @@ If you don't:
 - Reload the page once more.
 - iPhone: check that Userscripts is turned on in the Safari settings and allowed for paraglidingforum.com.
 - Check that the address starts with `https://www.paraglidingforum.com`.
+
+**You see the bar, but the page still looks like on a computer?** Your browser is asking for the desktop pages.
+
+- iPhone, iPad: open the page menu in Safari's address bar and choose **Request Mobile Website**. To keep it that way, open the iPhone **Settings**, then **Apps** > **Safari** > **Request Desktop Website**, and turn it off for paraglidingforum.com.
+- Android: turn off **Desktop site** in the browser menu.
+
+**Don't use "Change Style" on the forum for this.** That setting appears to belong to your forum account, so it also changes what you see on your computer.
 
 ## What to test
 

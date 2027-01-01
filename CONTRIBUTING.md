@@ -19,7 +19,7 @@ There are no dependencies. The build needs a shell and `python3`.
 The forum runs a modified phpBB2 and picks its page template by browser type:
 
 - **Phones** get a light template (`pgfm-light`). The script rebuilds these pages into cards.
-- **Tablets** get the desktop template (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. Members can choose between desktop styles with different markup.
+- **Tablets**, and phones that request the desktop website, get the desktop template (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. Members can choose between desktop styles with different markup. The choice appears to be stored in the account, so it applies to all devices. Never change it to test something.
 - **Desktop computers** are left alone. The script stops before it changes anything.
 
 `detectPage()` decides which page it is, and each page type has one function that builds its layout. Unknown pages only get basic styling.

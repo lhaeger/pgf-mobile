@@ -2,9 +2,9 @@
  * Mobile skin for paraglidingforum.com (phpBB2).
  *
  * Phones get the "ultraLite" template, chosen by the server from the user agent.
- * That template is rebuilt into cards here. The full desktop template (tablets that
- * identify as a desktop browser) keeps its layout, but loses the fixed-width frame
- * and gets the new header and bottom bar.
+ * That template is rebuilt into cards here. The full desktop template (tablets and
+ * phones that identify as a desktop browser) keeps its layout, but loses the fixed-width
+ * frame and gets the new header and bottom bar.
  *
  * Original links and form fields are moved, never re-implemented. Whatever is left
  * over (separators, duplicate links) stays in the page inside a hidden element.
@@ -20,6 +20,7 @@
   const DATE = String.raw`\w{3} \w{3} \d+, \d{4} [\d:]+(?: ?[ap]m)?(?: UTC)?`;
   const LAST_POST = new RegExp(`Last Post\\s*:\\s*(${DATE}|[^,]+)`, 'i');
   const PAGE_LABEL = /^(\d+|Next|Previous)$/;
+  const HINT_CLOSED = 'pgfm-desktop-hint-closed';
 
   if (document.documentElement.classList.contains('pgfm') || !isMobileDevice()) return;
 
@@ -53,6 +54,7 @@
   }
   attempt('header', buildHeader);
   attempt('bottom bar', buildBottomBar);
+  if (template === 'full' && !hasMobileUserAgent()) attempt('desktop page hint', buildDesktopPageHint);
   attempt('scroll', scrollToHash);
 
   // ---------- environment ----------
@@ -61,6 +63,11 @@
     if (window.PGFM_FORCE) return true; // for testing in a desktop browser
     const shortSide = Math.min(screen.width, screen.height);
     return screen.width <= 600 || (shortSide <= 1100 && matchMedia('(pointer: coarse)').matches);
+  }
+
+  /** False for iPads by default, and for phones with "Request Desktop Website" turned on. */
+  function hasMobileUserAgent() {
+    return /Mobi|Android/.test(navigator.userAgent);
   }
 
   function detectTemplate() {
@@ -552,7 +559,10 @@
       else attempt('forum card', () => buildForumCard(row));
     });
     const style = document.querySelector('form select[name="template"]');
-    if (style) document.querySelector('body > p:last-of-type').after(style.form);
+    if (style) {
+      style.form.append(el('p', 'pgfm-hint', 'If you are signed in, this changes the style on all your devices, including your computer.'));
+      document.querySelector('body > p:last-of-type').after(style.form);
+    }
     document.querySelectorAll('body > br').forEach(hide);
   }
 
@@ -1045,6 +1055,26 @@
       bar.append(step);
     }
     document.body.prepend(bar);
+  }
+
+  /** The server has already chosen the desktop pages. Only the browser setting can change that. */
+  function buildDesktopPageHint() {
+    if (attempt('read hint setting', () => localStorage.getItem(HINT_CLOSED))) return;
+    const isSafari = /Macintosh/.test(navigator.userAgent);
+    const hint = el('aside', 'pgfm-card pgfm-desktop-hint');
+    const close = el('button', 'pgfm-btn', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', () => {
+      hide(hint);
+      attempt('save hint setting', () => localStorage.setItem(HINT_CLOSED, '1'));
+    });
+    hint.append(
+      el('p', null, 'This is the desktop version of the forum. For the phone layout, '
+        + (isSafari ? 'open the page menu in the address bar and choose “Request Mobile Website”.'
+          : 'turn off the desktop site in the menu of your browser.')),
+      close
+    );
+    document.querySelector('.pgfm-header').after(hint);
   }
 
   function pageTitle() {
