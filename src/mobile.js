@@ -3,9 +3,8 @@
  *
  * Guests on phones get the "ultraLite" template, chosen by the server from the user agent.
  * Signed-in members get the style saved in their account on every device, so a phone can
- * receive a desktop template too. On phones both are rebuilt into cards here. Tablets, and
- * desktop pages without a layout of their own, keep the tables. They lose the fixed-width
- * frame and get the new header and bottom bar.
+ * receive a desktop template too. On phones both are rebuilt into cards here. Tablets keep
+ * the tables. They lose the fixed-width frame and get the new header and bottom bar.
  *
  * Original links and form fields are moved, never re-implemented. Whatever is left
  * over (separators, duplicate links) stays in the page inside a hidden element.
@@ -33,9 +32,11 @@
   // Read the menu first: the page builders move links around.
   const menuGroups = attempt('menu', template === 'full' ? readFullMenu : readLightMenu) || [];
   let pager = null;
+  /** The element around the page content. Some desktop styles put it into a frame. */
+  let root = document.body;
   if (template === 'light') {
     attempt('site header', hideOriginalHeader);
-    const builders = {
+    buildPage({
       topic: buildTopicPage,
       forum: buildForumPage,
       alltopics: buildAllTopicsPage,
@@ -44,11 +45,17 @@
       editor: buildEditorPage,
       messages: buildMessageListPage,
       message: buildMessagePage
-    };
-    if (builders[page]) attempt(page, builders[page]);
-    else console.info(LOG, 'no layout for this page, basic styling only:', location.pathname);
+    });
     tidyPosts();
-  } else if (template === 'full' && isPhone() && attempt('desktop page', buildFromDesktopPage)) {
+  } else if (template === 'full' && isPhone()) {
+    if (!attempt('desktop list', buildDesktopList)) {
+      attempt('desktop frame', unwrapDesktopPage);
+      buildPage({
+        editor: buildEditorPage,
+        messages: buildMessageListPage,
+        message: buildMessagePage
+      });
+    }
     tidyPosts();
   } else {
     if (template === 'full') attempt('page frame', hideDesktopFrame);
@@ -57,6 +64,11 @@
   attempt('header', buildHeader);
   attempt('bottom bar', buildBottomBar);
   attempt('scroll', scrollToHash);
+
+  function buildPage(builders) {
+    if (builders[page]) attempt(page, builders[page]);
+    else console.info(LOG, 'no layout for this page, basic styling only:', location.pathname);
+  }
 
   // ---------- environment ----------
 
@@ -86,7 +98,7 @@
       'login.php': 'login'
     };
     if (file === 'search.php') {
-      return document.querySelector('body > p .topictitle, body > span.maintitle .topictitle') ? 'search' : 'searchform';
+      return document.querySelector('body > p .topictitle, body > span.maintitle .topictitle, table.forumline a.topictitle') ? 'search' : 'searchform';
     }
     // Topics can contain a quick reply form, so the form alone does not make an editor.
     if (/^(posting|privmsg)\.php$/.test(file) && document.querySelector(MESSAGE_FIELD)) return 'editor';
@@ -705,12 +717,13 @@
    * The desktop styles use the same tables for the content, only the frame differs. The content
    * is moved into cards below the original page, which stays in place, hidden.
    */
-  function buildFromDesktopPage() {
+  function buildDesktopList() {
     const builders = {
       topic: readDesktopTopic,
       forum: readDesktopForum,
       alltopics: readDesktopAllTopics,
-      index: readDesktopIndex
+      index: readDesktopIndex,
+      search: readDesktopSearchResults
     };
     const content = builders[page] && builders[page]();
     if (!content) return false;
@@ -725,9 +738,35 @@
       hide(box);
     });
     document.body.append(main);
-    // From here on the page is built like the light one and shares its styles.
-    document.documentElement.classList.replace('pgfm-full', 'pgfm-light');
+    useLightStyles();
     return true;
+  }
+
+  /**
+   * Forms and other pages have the same content in every style. Without the header and the frame,
+   * the builders and styles of the light page fit. Nothing is moved, that would reload iframes.
+   */
+  function unwrapDesktopPage() {
+    useLightStyles();
+    const cell = document.querySelector('td.bodyline');
+    const isFrame = !cell.querySelector('table.mainmenu'); // subSilver has only its menu in this cell
+    if (isFrame) {
+      hideDesktopFrame();
+      for (let node = cell; node !== document.body; node = node.parentElement) node.classList.add('pgfm-frame');
+      root = cell;
+    }
+    const isContent = node => node.matches('.forumline, form[name="post"]') || !!node.querySelector('.forumline, .maintitle, a.nav[href*="index.php"]');
+    const isHeader = node => !!node.querySelector('#nav, table.mainmenu, a[href*="/pgtools/"], img[src*="images/donate"]');
+    const blocks = [...root.children];
+    const firstContent = blocks.findIndex(node => isContent(node) && !isHeader(node));
+    const beforeContent = firstContent < 0 ? blocks : blocks.slice(0, firstContent);
+    const headerEnd = beforeContent.map(isHeader).lastIndexOf(true);
+    blocks.slice(0, headerEnd + 1).forEach(hide);
+  }
+
+  /** From here on the page is built like the light one and shares its styles. */
+  function useLightStyles() {
+    document.documentElement.classList.replace('pgfm-full', 'pgfm-light');
   }
 
   function readDesktopTopic() {
@@ -823,15 +862,16 @@
       }) || rawCard(row));
   }
 
-  /** One cell holds the title, another one the last post: date, author in bold, link. */
+  /** One cell holds the title, another one the last post: date, author (bold in most lists), link. */
   function readDesktopTopicRow(row) {
     const links = linksIn(row);
     const title = links.find(a => TOPIC_LINK.test(hrefOf(a)) && !/[?&]start=/.test(hrefOf(a)) && labelOf(a));
     if (!title) return null;
     const titleCell = title.closest('td');
-    const lastCell = [...row.cells].reverse().find(cell => cell !== titleCell && cell.querySelector('strong'));
-    const lastAuthor = lastCell && lastCell.querySelector('strong');
-    const person = lastAuthor && (lastAuthor.querySelector('a') || el('span', null, clean(lastAuthor.textContent)));
+    const lastCell = [...row.cells].reverse().find(cell => cell !== titleCell && cell.querySelector('strong, img[src*="latest_reply"]'));
+    const lastAuthor = lastCell && (lastCell.querySelector('strong') || lastCell.querySelector('a[href*="mode=viewprofile"]'));
+    const person = lastAuthor && (lastAuthor.matches('a') ? lastAuthor
+      : lastAuthor.querySelector('a') || el('span', null, clean(lastAuthor.textContent)));
     const starter = links.find(a => /mode=viewprofile/.test(hrefOf(a)) && a !== person);
     if (starter) starter.removeAttribute('style');
     const unread = links.find(a => hasIcon(a, 'newest_reply'));
@@ -882,6 +922,43 @@
     const actions = el('div', 'pgfm-actions');
     actions.append(...readMarkReadLinks());
     return [shortcuts, ...cards, actions];
+  }
+
+  /** Search results are a topic list or posts: a title row followed by author, text and link rows. */
+  function readDesktopSearchResults() {
+    const table = document.querySelector('table.forumline a.topictitle').closest('table.forumline');
+    const isTitle = row => !!row.querySelector(':scope > .catHead a.topictitle');
+    const rows = [...table.rows];
+    const cards = rows.some(isTitle)
+      ? rows.filter(isTitle).map(row => {
+        const next = rows.slice(rows.indexOf(row) + 1);
+        const end = next.findIndex(other => isTitle(other) || other.querySelector(':scope > .catBottom'));
+        const group = [row, ...(end < 0 ? next : next.slice(0, end))];
+        return attempt('search result', () => readDesktopResult(group)) || rawCard(row);
+      })
+      : readDesktopTopicCards();
+    const title = document.querySelector('.maintitle');
+    pager = buildPager();
+    const markRead = foldMarkRead();
+    return [...(title ? [el('h1', 'pgfm-heading', clean(title.textContent))] : []), ...cards, ...drawDesktopPager(), ...(markRead ? [markRead] : [])];
+  }
+
+  function readDesktopResult(rows) {
+    const links = rows.flatMap(linksIn);
+    const text = rows.find(row => row.querySelector('.postbody'));
+    const title = links.find(a => TOPIC_LINK.test(hrefOf(a)));
+    const card = el('div');
+    const info = rows.slice(0, 2).map(row => clean(row.textContent)).join(' ');
+    const goToPost = links.find(a => /^goto post$/i.test(labelOf(a)));
+    drawResultCard(card, {
+      title,
+      person: links.find(a => /mode=viewprofile/.test(hrefOf(a))),
+      forum: links.find(a => /viewforum\.php/.test(hrefOf(a))),
+      date: postedDate(info),
+      content: text ? [...text.cells].flatMap(cell => [...cell.childNodes]) : [],
+      buttons: goToPost ? [toButton(goToPost, 'Go to post')] : []
+    });
+    return card;
   }
 
   function readDesktopForumRow(row, title) {
@@ -962,13 +1039,17 @@
     const cards = document.querySelectorAll('.pgfm-card');
     if (cards.length) placePager(cards[cards.length - 1]);
 
+    foldMarkRead();
+  }
+
+  function foldMarkRead() {
     const markRead = document.querySelector('form[action*="mark_read"]');
     const block = markRead && markRead.closest('span.nav');
-    if (block) {
-      const details = el('details', 'pgfm-more');
-      block.before(details);
-      details.append(el('summary', null, 'Mark this page as read'), block);
-    }
+    if (!block) return null;
+    const details = el('details', 'pgfm-more');
+    block.before(details);
+    details.append(el('summary', null, 'Mark this page as read'), block);
+    return details;
   }
 
   /** Bullets and icons stand in front of a result line; they belong to its card. */
@@ -992,24 +1073,29 @@
     const links = linksIn(row);
     const title = links.find(a => TOPIC_LINK.test(hrefOf(a)));
     if (!title) return;
-    const posted = clean(row.textContent).match(new RegExp(`Posted:\\s*(${DATE}|.+?UTC)`, 'i'));
+    const person = links.find(a => /mode=viewprofile/.test(hrefOf(a)));
+    const forum = links.find(a => /viewforum\.php/.test(hrefOf(a)));
+    const date = postedDate(clean(row.textContent));
+    const buttons = links.filter(a => ![title, person, forum].includes(a)).map(a => toButton(a));
+    drawResultCard(row, { title, person, forum, date, content, buttons });
+  }
+
+  function postedDate(text) {
+    const posted = text.match(new RegExp(`Posted:\\s*(${DATE}|.+?UTC)`, 'i'));
+    return posted && posted[1];
+  }
+
+  function drawResultCard(host, { title, person, forum, date, content, buttons }) {
     const facts = el('div', 'pgfm-meta');
-    const used = [title];
-    [/mode=viewprofile/, /viewforum\.php/].forEach(pattern => {
-      const a = links.find(candidate => pattern.test(hrefOf(candidate)));
-      if (a) {
-        facts.append(a);
-        used.push(a);
-      }
-    });
-    if (posted) facts.append(el('span', null, posted[1]));
+    facts.append(...[person, forum].filter(Boolean));
+    if (date) facts.append(el('span', null, date));
     title.classList.add('pgfm-title');
     const foot = el('div', 'pgfm-post-foot');
-    links.filter(a => !used.includes(a)).forEach(a => foot.append(toButton(a)));
+    foot.append(...buttons);
     const body = el('div', 'pgfm-body');
     body.append(...content);
-    replaceContent(row, title, facts, body, foot);
-    row.classList.add('pgfm-card', 'pgfm-post');
+    replaceContent(host, title, facts, body, foot);
+    host.classList.add('pgfm-card', 'pgfm-post');
   }
 
   // ---------- writing posts and private messages ----------
@@ -1220,7 +1306,7 @@
     const filter = el('div', 'pgfm-filter');
     if (period) filter.append(labelFor(period, 'Show messages from'), period, form.querySelector('input[name="submit_msgdays"]'));
 
-    const quota = [...document.querySelectorAll('body > table .gensmall')]
+    const quota = [...root.querySelectorAll('table .gensmall')]
       .map(node => clean(node.textContent)).find(text => /box is \d+% full/.test(text) && !/Attachbox/.test(text));
     const folders = buildFolderTabs();
     [...form.children].forEach(hide);
@@ -1260,7 +1346,7 @@
   function buildFolderTabs() {
     const tabs = el('nav', 'pgfm-tabs');
     tabs.setAttribute('aria-label', 'Folders');
-    const icon = document.querySelector('body > table img[src*="msg_inbox"]');
+    const icon = root.querySelector('table img[src*="msg_inbox"]');
     if (!icon) return tabs;
     const source = icon.closest('table');
     const folder = new URLSearchParams(location.search).get('folder');
@@ -1269,7 +1355,7 @@
       if (tab.tagName !== 'A' || hrefOf(tab).endsWith('folder=' + folder)) tab.setAttribute('aria-current', 'page');
       tabs.append(tab);
     });
-    hide(source.closest('body > table'));
+    hide(topLevel(source));
     return tabs;
   }
 
@@ -1311,13 +1397,18 @@
   /** The forum list jumps as soon as it changes. The menu covers the same ground. */
   function hideForumJump() {
     const jump = document.forms.jumpbox;
-    if (jump) hide(jump.closest('body > table'));
+    if (jump) hide(topLevel(jump));
+  }
+
+  /** The block of the page content that contains the node. */
+  function topLevel(node) {
+    return [...root.children].find(block => block.contains(node));
   }
 
   /** The admins' scam warning would fill half the screen. One line stays visible, a tap opens the rest. */
   function foldScamWarning() {
-    document.querySelectorAll('body > br').forEach(hide);
-    const warning = document.querySelector('body > div[style*="antiquewhite"]');
+    root.querySelectorAll(':scope > br').forEach(hide);
+    const warning = root.querySelector(':scope > div[style*="antiquewhite"]');
     if (!warning) return;
     const fold = el('details', 'pgfm-card pgfm-fold pgfm-warning');
     warning.before(fold);

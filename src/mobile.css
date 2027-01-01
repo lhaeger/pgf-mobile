@@ -655,6 +655,17 @@ html.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }
   text-decoration: none;
 }
 
+/* The frame that some desktop styles put around the content */
+html.pgfm-light .pgfm-frame.pgfm-frame.pgfm-frame {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 /* ---------- pages without a layout of their own (login, search form, other) ---------- */
 
 html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(table, tbody, tr, td, th):not([style*="none"], [hidden]) {
@@ -710,7 +721,7 @@ html.pgfm .copyright a { color: var(--muted); font-size: 13px; }
 html.pgfm a.toolbox { display: inline-flex; align-items: center; min-height: 44px; }
 html.pgfm a.toolbox font { font-size: 14px; }
 
-/* ---------- full desktop template: tablets, and pages without a layout of their own ---------- */
+/* ---------- full desktop template on tablets ---------- */
 
 html.pgfm-full { --side: 0px; }
 html.pgfm-full body > table { width: 100%; }

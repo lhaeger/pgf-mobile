@@ -83,9 +83,7 @@ If you don't:
 - iPhone: check that Userscripts is turned on in the Safari settings and allowed for paraglidingforum.com.
 - Check that the address starts with `https://www.paraglidingforum.com`.
 
-**You see the bar, but some pages still look like on a computer?** When you are signed in, the forum uses the style from your account on every device. The script turns topics, topic lists and the forum index into the phone layout with any style. Writing a reply, private messages and search results only have it with the style **ultraLite** so far.
-
-You can switch to ultraLite on a computer, with the style menu on the forum index. Your computer then shows that style too.
+It does not matter which forum style you have chosen in your account. On a phone, the script turns all of them into the same layout.
 
 ## What to test
 

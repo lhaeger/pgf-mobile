@@ -19,7 +19,7 @@ There are no dependencies. The build needs a shell and `python3`.
 The forum runs a modified phpBB2. Guests get a page template by browser type. Signed-in members get the style saved in their account on every device, also on a phone.
 
 - **The light template** (ultraLite) is what guests get on phones. The script rebuilds these pages into cards (`pgfm-light`).
-- **Desktop templates on a phone** (p19, subSilver) get the same cards for topics, forums, all topics and the index. `buildFromDesktopPage()` reads the tables, and the page then counts as `pgfm-light`. Other pages are not converted yet and are handled like on tablets.
+- **Desktop templates on a phone** (p19, subSilver, Modern) get the same layout, and the page then counts as `pgfm-light`. `buildDesktopList()` reads the tables of topics, forums, all topics, the index and search results. All other pages have the same content as the light template. `unwrapDesktopPage()` hides their header and frame, then the light builders take over.
 - **Desktop templates on a tablet** stay as they are (`pgfm-full`). The script keeps the tables, hides the old page frame and adds the new header and bottom bar. The desktop styles differ in the page frame and menus, not in the tables with the content. Don't change the style of an account just to test something.
 - **Desktop computers** are left alone. The script stops before it changes anything.
 
@@ -80,7 +80,7 @@ There is no test forum, so please be considerate:
 | Safari's engine on macOS | Public pages at phone and tablet width. Reply form, inbox and message with copies of the pages |
 | Chromium with phone emulation, signed in | Topic, lists, reply, quote, edit, new topic, preview, private messages |
 | Chromium at tablet width, signed in | Reply, inbox and topic in the subSilver style |
-| Safari's engine on macOS at phone width, signed out | Topic, forum, all topics and index in the p19 and subSilver styles, compared with the light template |
+| Safari's engine on macOS at phone width, signed out | Topic, forum, all topics, index, search results and new topic in the p19, subSilver and Modern styles, compared with the light template. Search form and login in subSilver |
 | Real phones, Firefox and Edge on Android | Not yet |
 | Sending posts and messages, attachments, polls, karma | Not yet |
 

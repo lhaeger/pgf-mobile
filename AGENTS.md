@@ -17,7 +17,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 
 - `src/mobile.js`: one function scope. Setup runs at the top, everything below is function declarations.
   - `detectTemplate()` returns `light`, `full` or `unknown`; `detectPage()` returns the page type.
-  - The `builders` map connects a page type to its `build...Page()` function for the light template. `buildFromDesktopPage()` has its own map for desktop templates on phones. Both share the `draw...()` functions.
+  - The `builders` map connects a page type to its `build...Page()` function for the light template. `buildDesktopList()` has its own map for the lists of desktop templates on phones. Both share the `draw...()` functions. `root` is the element around the content: the page body, or the frame cell of a desktop style.
   - Helpers to reuse: `attempt`, `el`, `clean`, `linksIn`, `toButton`, `replaceContent`, `hide`.
 - `src/mobile.css`: colours are variables on `html.pgfm`, with dark values in one media query. Use the variables, never fixed colours.
 - `build.sh`: holds the userscript header, including `@version`.
