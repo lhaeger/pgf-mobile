@@ -139,7 +139,8 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Known limits
 
-- The phone pages of the forum show no avatars and no karma totals, so the script cannot show them either.
+- The phone pages of the forum show no avatars, so the script cannot show them either.
+- Karma totals of members and posts only appear if the forum sends one of its desktop styles to your phone. Its phone pages do not contain them.
 - Profile, favorites and contact pages only get larger text and fields, no layout of their own.
 - If the forum changes its pages, the layout can break until the script is updated.
 

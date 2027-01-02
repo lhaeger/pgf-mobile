@@ -591,7 +591,7 @@
     }, topicTitle);
   }
 
-  function drawPostHead({ author, name, isStarter, permalink, anchor, date, subject }, topicTitle) {
+  function drawPostHead({ author, name, isStarter, karma, permalink, anchor, date, subject }, topicTitle) {
     const head = el('div', 'pgfm-post-head');
     if (author) author.classList.add('pgfm-author');
     head.append(author || el('span', 'pgfm-author', name || 'Guest'));
@@ -601,13 +601,14 @@
       permalink.classList.add('pgfm-date');
       head.append(permalink);
     }
+    if (karma) head.append(el('span', 'pgfm-author-karma', `Karma ${karma}`));
     const layout = anchor ? [anchor, head] : [head];
     const own = (subject || '').replace(/^(RE:\s*)+/i, '');
     if (own && own.toLowerCase() !== topicTitle.toLowerCase()) layout.push(el('div', 'pgfm-subject', own));
     return layout;
   }
 
-  function buildPostControls(nodes) {
+  function buildPostControls(nodes, karmaTotal) {
     const source = el('div', 'pgfm-meta');
     source.append(...nodes);
     const foot = el('div', 'pgfm-post-foot');
@@ -622,8 +623,8 @@
       else if (/karmapost\.php/.test(href)) karma.append(toKarmaButton(a));
       else foot.append(toButton(a));
     });
-    if (karma.childElementCount) {
-      karma.prepend(el('span', null, 'Karma'));
+    if (karmaTotal || karma.childElementCount) {
+      karma.prepend(el('span', null, karmaTotal ? `Karma ${karmaTotal}` : 'Karma'));
       foot.append(karma);
     }
     source.hidden = !clean(source.textContent).replace(/\[ ?Give a post karma or ?\]/, '');
@@ -829,12 +830,13 @@
     const name = who.querySelector('.name');
     const controls = [...linksIn(top), ...(controlRow ? linksIn(controlRow) : [])]
       .filter(a => /(posting|login|karmapost|modcp)\.php|^#top$/.test(hrefOf(a)) && !hasIcon(a, 'icon_minipost'));
-    const karma = controlRow && clean(controlRow.textContent).match(/Post karma: \+\d+ \/ -\d+/);
+    const postKarma = controlRow && readKarma(controlRow);
 
     const head = drawPostHead({
       author: linksIn(name).find(a => /mode=viewprofile/.test(hrefOf(a))),
       name: clean(name.textContent),
       isStarter: /Topic Starter/.test(who.textContent),
+      karma: readKarma(who),
       permalink: linksIn(top).find(a => hasIcon(a, 'icon_minipost')),
       anchor: name.querySelector('a[name]'),
       date: date && date[1],
@@ -845,8 +847,15 @@
       .forEach(line => [...line.cells].forEach(cell => body.append(...cell.childNodes)));
 
     const card = el('div', 'pgfm-card pgfm-post');
-    card.append(...head, body, buildPostControls([...controls, ...(karma ? [el('span', null, karma[0])] : [])]));
+    card.append(...head, body, buildPostControls(controls, postKarma));
     return card;
+  }
+
+  /** Totals read "Post karma: +12 / -3". On posts a member can rate they read "12 :: Post karma :: 3". */
+  function readKarma(cell) {
+    const text = clean(cell.textContent);
+    const totals = text.match(/Post karma: \+(\d+) \/ -(\d+)/) || text.match(/(\d+) :: Post karma :: (\d+)/);
+    return totals && `+${totals[1]} / −${totals[2]}`;
   }
 
   function readDesktopForum() {
