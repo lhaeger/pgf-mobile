@@ -29,9 +29,12 @@ There is no automated test suite. Say plainly what you checked and what you did 
 
 - **Dates differ.** Guests see `13:05 UTC`, members the format from their profile, for example `1:05 pm`. Use the `DATE` pattern.
 - **Guests and members get different form fields.** The style selector is `template` for guests and `fpage_theme` for members. Check both versions of a page.
-- **`.bodyline` is ambiguous.** Only `td.bodyline` marks the desktop template. The phone inbox contains a `table.bodyline`.
+- **`.bodyline` is ambiguous.** Only a `td.bodyline` outside of `table.forumline` marks the desktop template. The phone inbox contains a `table.bodyline`, and the contact lists use `td.bodyline` for their tabs in every style.
 - **A cookie turns phone detection off.** With `phpbb2mysql_style` set, a phone gets a desktop template: the style of the account, or for guests the one in the cookie. Without it, phones get the light template.
 - **Desktop styles differ.** The guest style has `#nav` and `a.trigger` menus, subSilver has `table.mainmenu`.
+- **Leonardo is a separate application** under `/leonardo` and `/modules.php`. The script returns at once there, except for the pilot profile form on phones and the forum's statistics (`name=stats`).
+- **The birth date in the pilot form is read-only.** The site fills it from a desktop calendar. `addDatePicker()` writes the same format, `dd.mm.yyyy`.
+- **A form can sit directly in a table row** (adding a contact). Its fields lose their form when they are moved, so they stay in place.
 - **A topic can contain a reply form** on the desktop template. The form alone does not make an editor page.
 - **Button order matters.** Enter in a text field triggers the first submit button of a form, so Preview comes before Submit.
 - **Moving an iframe reloads it.** The topic review stays where it is and is styled in place.

@@ -14,15 +14,13 @@ HEADER = """// ==UserScript==
 // @name         PGF mobile
 // @namespace    https://github.com/lhaeger/pgf-mobile
 // @description  Phone layout for paraglidingforum.com
-// @version      0.8.2
+// @version      0.9.0
 // @license      MIT
 // @homepageURL  https://github.com/lhaeger/pgf-mobile
 // @supportURL   https://github.com/lhaeger/pgf-mobile/issues
 // @updateURL    https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js
 // @downloadURL  https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js
 // @match        https://www.paraglidingforum.com/*
-// @exclude      https://www.paraglidingforum.com/leonardo*
-// @exclude      https://www.paraglidingforum.com/modules*
 // @exclude      https://www.paraglidingforum.com/photos/*
 // @exclude      https://www.paraglidingforum.com/pgtools/*
 // @run-at       document-end

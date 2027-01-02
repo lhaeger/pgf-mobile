@@ -110,6 +110,8 @@ Just use the forum as usual. These things have not been tried for real yet, so r
 - everything on Android, and on real phones in general
 - sending a reply, a new topic or a private message
 - adding a picture or another attachment
+- saving changes to your profile or pilot profile, including a new photo
+- removing favorites, and changing your buddy and ignore lists
 - giving karma: tap **Karma** below a post (**careful:** the plus and minus buttons that appear seem to count with a single tap, without asking first)
 
 For your first reply, copy your text before you tap **Submit**, just in case.
@@ -126,7 +128,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Is it safe?
 
-- The script only runs on paraglidingforum.com. It does not touch Leonardo or the photo gallery or any other website.
+- The script only runs on paraglidingforum.com. In Leonardo it only changes the page to edit your pilot profile. It does not touch the photo gallery or any other website.
 - It collects nothing and sends nothing to anyone. Posting and logging in still go straight from your browser to the forum.
 - Like any script of this kind, it could in theory read what you see and type on the forum. So only install it from this page. The [complete source code](src/) is here for anyone to check.
 - If you turn on **Show karma totals**, the script sets the forum's own style cookie in this browser and remembers your choice there.
@@ -142,7 +144,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 - The phone pages of the forum show no avatars in topics, so the script cannot show them there. You find them in the profile of a member.
 - Karma totals are off at first, because pages with them take longer to load. To see them in topics, open **Menu** and turn on **Show karma totals** at the end. This does not work if the style saved in your account is ultraLite.
-- Favorites and contact pages, and the page to edit your profile, only get larger text and fields, no layout of their own.
+- Leonardo and the photo gallery keep their desktop pages. Only the page to edit your pilot profile has a phone layout.
 - If the forum changes its pages, the layout can break until the script is updated.
 
 ## Want to help with the code?

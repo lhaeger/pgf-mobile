@@ -69,7 +69,7 @@ html.pgfm :is(.pgfm-body, .postbody) iframe { aspect-ratio: 16 / 9; height: auto
 /* 16px keeps iOS from zooming into a focused field. */
 html.pgfm :is(input, select, textarea) { max-width: 100%; font-size: 16px; }
 
-html.pgfm :is(input:not([type]), input[type="text"], input[type="password"], select, textarea) {
+html.pgfm :is(input:not([type]), input[type="text"], input[type="password"], input[type="date"], select, textarea) {
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--line);
@@ -120,6 +120,7 @@ html.pgfm-light :is(.maintitle, .cattitle, .topictitle, .postbody, .postdetails,
 html.pgfm-light a:is(.postlink, .topictitle, .forumlink, .cattitle, .nav, .gen, .genmed, .gensmall, .postdetails):is(:link, :visited) { color: var(--accent); }
 
 html.pgfm-light :is(font[color="#ff0000" i], font[color="red" i], .style1) { color: var(--alert); }
+html.pgfm-light font[color="#0000ff" i] { color: var(--accent); }
 
 html.pgfm-light body > :is(p, span) > a:is(.nav, .gensmall),
 html.pgfm-light body > p > .nav > a,
@@ -443,8 +444,8 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
 }
 
 .pgfm .pgfm-control { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pgfm .pgfm-control > span:has(> :is(input, textarea)) { display: contents; }
-.pgfm .pgfm-control :is(input[type="text"]:not([size="3"]), input[type="file"], textarea) { width: 100% !important; }
+.pgfm .pgfm-control > span:has(> :is(input, select, textarea)) { display: contents; }
+.pgfm .pgfm-control :is(input[type="text"]:not([size="3"]), input[type="password"], input[type="date"], input[type="file"], textarea) { width: 100% !important; }
 
 .pgfm .pgfm-tools {
   display: grid;
@@ -581,6 +582,59 @@ html.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }
 .pgfm .pgfm-facts dd .genmed { color: var(--muted); font-size: 14px; }
 .pgfm .pgfm-facts dd img { max-width: 100%; height: auto; }
 
+/* ---------- settings and search forms ---------- */
+
+.pgfm .pgfm-form .pgfm-field { padding: 10px 0; }
+.pgfm .pgfm-form .pgfm-field + .pgfm-field { margin: 0; border-top: 1px solid var(--line); }
+.pgfm .pgfm-form .pgfm-hint { margin-bottom: 6px; }
+.pgfm .pgfm-form .pgfm-control { column-gap: 20px; }
+.pgfm .pgfm-form .pgfm-control :is(span, font, label) { font-size: 16px !important; }
+.pgfm .pgfm-form .pgfm-control select { flex: 0 1 auto; min-width: 120px; }
+.pgfm .pgfm-form input[readonly] { background: var(--sunken); color: var(--muted); }
+.pgfm .pgfm-form .pgfm-control > a > img { max-height: 128px; border-radius: 6px; }
+
+.pgfm .pgfm-submit-form { margin: 0 0 16px; }
+.pgfm .pgfm-submit-form > :only-child { grid-column: 1 / -1; }
+
+.pgfm .pgfm-submit-form input[type="submit"]:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
+/* ---------- member list, who is online, contact lists, FAQ ---------- */
+
+.pgfm .pgfm-member .pgfm-title { padding: 4px 0; }
+.pgfm .pgfm-member .pgfm-post-foot { gap: 0; }
+
+.pgfm .pgfm-visitor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pgfm .pgfm-visitor > * { padding: 10px 0; font-size: 16px; text-decoration: none; }
+.pgfm .pgfm-visitor > a:first-child { font-weight: 600; }
+.pgfm .pgfm-visitor > .pgfm-date ~ a { flex-basis: 100%; padding-top: 0; font-size: 14px; }
+.pgfm .pgfm-contact { justify-content: space-between; }
+.pgfm .pgfm-contact .pgfm-mark { width: 44px; min-height: 44px; padding: 0; }
+.pgfm .pgfm-contact-actions { padding: 10px 0; border-top: 1px solid var(--line); line-height: 3; }
+.pgfm .pgfm-actions [aria-current] { border-color: var(--accent); background: var(--sunken); }
+
+.pgfm .pgfm-stats table { width: 100%; border-collapse: collapse; background: none; }
+.pgfm .pgfm-stats tr { background: none; }
+.pgfm .pgfm-stats .pgfm-recent tr:nth-child(n + 34) { display: none; } /* three title rows and 30 days */
+.pgfm .pgfm-stats td { height: auto; padding: 6px 4px; border-top: 1px solid var(--line); color: var(--text); font: 14px/1.4 system-ui, sans-serif; white-space: normal; }
+.pgfm .pgfm-stats td:first-child { white-space: nowrap; }
+.pgfm .pgfm-stats td.he { color: var(--muted); font-weight: 600; text-align: right; }
+.pgfm .pgfm-stats td.he:first-child { text-align: left; }
+.pgfm .pgfm-stats > .pgfm-btn { margin-top: 10px; }
+
+.pgfm-page-faq h2.pgfm-category { color: var(--text); }
+.pgfm-page-faq .pgfm-fold-body { margin: 0; }
+
 /* ---------- pager ---------- */
 
 .pgfm .pgfm-pager {
@@ -698,9 +752,9 @@ html.pgfm-light .pgfm-frame.pgfm-frame.pgfm-frame {
   background: none;
 }
 
-/* ---------- pages without a layout of their own (login, search form, other) ---------- */
+/* ---------- pages without a layout of their own (login, contact lists, other) ---------- */
 
-html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(table, tbody, tr, td, th):not([style*="none"], [hidden]) {
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-contact, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(table, tbody, tr, td, th):not([style*="none"], [hidden]) {
   display: block !important;
   width: auto;
   height: auto;
@@ -712,12 +766,12 @@ html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .
   white-space: normal;
 }
 
-html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(.gen, .genmed, .gensmall, .nav) {
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-contact, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) :is(.gen, .genmed, .gensmall, .nav) {
   color: var(--text);
   font-size: 16px;
 }
 
-html.pgfm-light:is(.pgfm-page-login, .pgfm-page-searchform, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) table.forumline:not([hidden]) {
+html.pgfm-light:is(.pgfm-page-login, .pgfm-page-contact, .pgfm-page-editor, .pgfm-page-review, .pgfm-page-other) table.forumline:not([hidden]) {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;

@@ -7,6 +7,22 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- These pages from the menu now have a phone layout: edit your profile, edit your pilot profile, search form, member list, who is online, edit favorites, buddy and ignore lists, FAQ and site stats. The registration form has one too.
+- You pick the birth date in your pilot profile with the date picker of your phone.
+- The FAQ shows its questions as a list. Tap a question to read the answer.
+- Site stats start with the last 30 days. A button shows all days since 2005.
+
+### Changed
+
+- The script now also runs on the addresses of Leonardo, because the page to edit your pilot profile is there. It leaves all other Leonardo pages as they are.
+
+### Fixed
+
+- **Site stats** in the menu opened an empty page on many phones.
+- The pages for buddy and ignore lists showed the old menu, and the links to the different lists were missing.
+
 ## [0.8.2] - 2027-01-02
 
 ### Added

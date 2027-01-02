@@ -23,8 +23,11 @@
   const PAGE_LABEL = /^(\d+|Next|Previous)$/;
   const STYLE_COOKIE = 'phpbb2mysql_style';
   const KARMA_SETTING = 'pgfm-karma-totals';
+  /** The flight database is a site of its own. Only its form for the pilot profile gets a layout, on phones. */
+  const LEONARDO = /^\/(leonardo|modules)/;
 
   if (document.documentElement.classList.contains('pgfm') || !isMobileDevice()) return;
+  if (LEONARDO.test(location.pathname) && !isStatsPage() && !(isPhone() && document.forms.pilotProfile)) return;
 
   const template = detectTemplate();
   const page = detectPage();
@@ -48,9 +51,12 @@
       editor: buildEditorPage,
       messages: buildMessageListPage,
       message: buildMessagePage,
-      profile: buildProfilePage
+      profile: buildProfilePage,
+      ...sharedBuilders()
     });
     tidyPosts();
+  } else if (page === 'pilotform') {
+    buildPage({ pilotform: buildPilotForm });
   } else if (template === 'full' && isPhone()) {
     if (!attempt('desktop list', buildDesktopList)) {
       attempt('desktop frame', unwrapDesktopPage);
@@ -58,7 +64,8 @@
         editor: buildEditorPage,
         messages: buildMessageListPage,
         message: buildMessagePage,
-        profile: buildProfilePage
+        profile: buildProfilePage,
+        ...sharedBuilders()
       });
     }
     tidyPosts();
@@ -72,6 +79,20 @@
   attempt('karma setting', renewKarmaTotals);
   attempt('scroll', scrollToHash);
   attempt('member preview', stopMemberPreview);
+
+  /** Pages from the menu that have the same content in every style. */
+  function sharedBuilders() {
+    return {
+      settings: buildFormPage,
+      searchform: buildFormPage,
+      members: buildMembersPage,
+      online: buildOnlinePage,
+      favorites: buildFavoritesPage,
+      contact: buildContactPage,
+      faq: buildFaqPage,
+      stats: buildStatsPage
+    };
+  }
 
   function buildPage(builders) {
     if (builders[page]) attempt(page, builders[page]);
@@ -91,9 +112,15 @@
   }
 
   function detectTemplate() {
-    if (document.querySelector('td.bodyline')) return 'full';
+    // The buddy and ignore lists use the same class inside their table, in every style.
+    if ([...document.querySelectorAll('td.bodyline')].some(cell => !cell.closest('table.forumline'))) return 'full';
     if (document.querySelector('div.style3 > span.nav')) return 'light';
     return 'unknown';
+  }
+
+  /** The forum's own statistics share their address with the flight database. */
+  function isStatsPage() {
+    return location.pathname === '/modules.php' && new URLSearchParams(location.search).get('name') === 'stats';
   }
 
   function detectPage() {
@@ -103,11 +130,22 @@
       'viewforum.php': 'forum',
       'alltopics.php': 'alltopics',
       'index.php': 'index',
-      'login.php': 'login'
+      'login.php': 'login',
+      'memberlist.php': 'members',
+      'viewonline.php': 'online',
+      'favorites.php': 'favorites',
+      'contact.php': 'contact',
+      'faq.php': 'faq'
     };
+    if (document.forms.pilotProfile) return 'pilotform';
+    if (isStatsPage()) return 'stats';
     if (file === 'search.php') {
-      return document.querySelector('body > p .topictitle, body > span.maintitle .topictitle, table.forumline a.topictitle') ? 'search' : 'searchform';
+      if (document.querySelector('body > p .topictitle, body > span.maintitle .topictitle, table.forumline a.topictitle')) return 'search';
+      return findFormTable() ? 'searchform' : 'other';
     }
+    if (file === 'profile.php' && document.querySelector('form input[name="password_confirm"]') && findFormTable()) return 'settings';
+    // Without a table these files only show a message.
+    if (/^(memberlist|viewonline|favorites|contact|faq)\.php$/.test(file) && !document.querySelector('table.forumline th')) return 'other';
     // Topics can contain a quick reply form, so the form alone does not make an editor.
     if (/^(posting|privmsg)\.php$/.test(file) && document.querySelector(MESSAGE_FIELD)) return 'editor';
     if (file === 'privmsg.php') {
@@ -1536,6 +1574,491 @@
     return list.childElementCount ? [list] : [];
   }
 
+  // ---------- settings, search and pilot profile forms ----------
+
+  /** The table with the fields of a form. An error message sits in a table of its own above it. */
+  function findFormTable() {
+    return [...document.querySelectorAll('form table.forumline')]
+      .find(table => table.querySelector('th') && table.querySelector('input[type="submit"]'));
+  }
+
+  function buildFormPage() {
+    const table = findFormTable();
+    const form = table.closest('form');
+    const notices = [...form.querySelectorAll('table.forumline')]
+      .filter(other => other !== table && other.compareDocumentPosition(table) === Node.DOCUMENT_POSITION_FOLLOWING);
+    const isRegistration = page === 'settings' && !form.querySelector('input[name="cur_password"]');
+    const submit = drawSubmit(table.querySelectorAll('input[type="submit"], input[type="reset"]'));
+    const cards = readSections(table).map(section => drawFormCard(section.title, section.rows.flatMap(readFormRow)));
+    const title = page === 'searchform' ? 'Search' : isRegistration ? 'Register' : 'Edit your profile';
+
+    const crumbs = el('nav', 'pgfm-crumbs');
+    crumbs.append(...linksIn(form).filter(a => a.matches('.nav[href^="index.php"]')).slice(0, 1).map(a => toShortLink(a, 'Forums')));
+    const layout = [...notices.map(buildNotice), ...cards.filter(Boolean), submit];
+    [...form.children].forEach(hide); // hidden fields stay in here and are still sent
+    form.prepend(el('h1', 'pgfm-heading', title), crumbs, ...layout);
+    hideForumJump();
+  }
+
+  function drawFormCard(title, fields) {
+    if (!fields.length) return null;
+    const card = el('section', 'pgfm-card pgfm-form');
+    card.append(el('h2', 'pgfm-card-title', title), ...fields);
+    return card;
+  }
+
+  /** The first button also answers to the Enter key, so the order stays as it is. */
+  function drawSubmit(buttons) {
+    const box = el('div', 'pgfm-submit pgfm-submit-form');
+    box.append(...buttons);
+    return box;
+  }
+
+  /** Label cells have the class row1. The cells up to the next one belong to them. */
+  function readFormRow(row) {
+    if (row.cells.length === 1) return hasContent(row) ? [drawNote(row)] : [];
+    const pairs = [];
+    [...row.cells].forEach(cell => {
+      if (cell.matches('.row1') || !pairs.length) pairs.push([cell]);
+      else pairs[pairs.length - 1].push(cell);
+    });
+    return pairs.filter(pair => pair.some(hasContent)).map(([name, ...cells]) => drawFormField(name, cells));
+  }
+
+  function hasContent(node) {
+    return !!clean(node.textContent) || !!node.querySelector('input:not([type="hidden"]), select, textarea, img[src*="avatar"]');
+  }
+
+  function drawNote(row) {
+    const box = el('div', 'pgfm-field');
+    const cells = [...row.querySelectorAll('td')].filter(cell => !cell.querySelector('td') && hasContent(cell));
+    cells.forEach(cell => {
+      const part = el('div', cell.querySelector('input, img') ? 'pgfm-control' : 'pgfm-hint');
+      part.append(...cell.childNodes);
+      labelChoices(part);
+      box.append(part);
+    });
+    return box;
+  }
+
+  function drawFormField(name, cells) {
+    const hint = el('div', 'pgfm-hint');
+    [...name.querySelectorAll('.gensmall')]
+      .filter(part => !part.parentElement.closest('.gensmall'))
+      .forEach(part => hint.append(...part.childNodes));
+    const first = [...hint.childNodes].find(node => node.nodeType !== Node.TEXT_NODE || clean(node.data));
+    if (first && first.nodeName === 'BR') hide(first);
+    const control = el('div', 'pgfm-control');
+    cells.forEach(cell => control.append(...cell.childNodes));
+    return drawControl(clean(name.textContent), control, hint);
+  }
+
+  /** A label above its field. Several choices form a group with that label. */
+  function drawControl(text, control, hint) {
+    const field = el('div', 'pgfm-field');
+    labelChoices(control);
+    collapseSpaces(control);
+    const input = control.querySelector('input:not([type="hidden"], [type="radio"], [type="checkbox"]), select, textarea');
+    field.append(labelFor(input, text));
+    if (!input) {
+      field.setAttribute('role', 'group');
+      field.setAttribute('aria-label', text);
+      field.firstChild.replaceWith(el('div', 'pgfm-label', text));
+    }
+    if (hint && clean(hint.textContent)) field.append(hint);
+    field.append(control);
+    return field;
+  }
+
+  /** The text next to a radio button or checkbox becomes its label, so it can be tapped too. */
+  function labelChoices(box) {
+    const choices = 'input:is([type="radio"], [type="checkbox"])';
+    box.querySelectorAll(`:is(span, p):has(${choices})`).forEach(wrapper => wrapper.replaceWith(...wrapper.childNodes));
+    box.querySelectorAll(choices).forEach(input => {
+      const own = input.closest('label');
+      if (own) {
+        own.classList.add('pgfm-option');
+        return;
+      }
+      const text = [];
+      for (let node = input.nextSibling; node && !isFieldOrBreak(node); node = node.nextSibling) text.push(node);
+      const before = input.previousSibling;
+      const isAfter = text.some(node => clean(node.textContent));
+      if (!isAfter && before && before.nodeType === Node.TEXT_NODE) text.unshift(before);
+      const label = el('label', 'pgfm-option');
+      input.before(label);
+      const caption = el('span');
+      caption.append(...text);
+      label.append(input, caption);
+    });
+    box.querySelectorAll(':scope > br').forEach(hide);
+  }
+
+  function isFieldOrBreak(node) {
+    return node.nodeType === Node.ELEMENT_NODE
+      && (node.matches('br, input, select, textarea, label, table') || !!node.querySelector('input, select, textarea'));
+  }
+
+  /** The form of the flight database. It moves out of the frame, everything else there is hidden. */
+  function buildPilotForm() {
+    const form = document.forms.pilotProfile;
+    const actions = el('div', 'pgfm-actions');
+    actions.append(...linksIn(form)
+      .filter(a => /^\/leonardo\/(tracks|pilot)\//.test(hrefOf(a)))
+      .map(a => toButton(a)));
+    const notices = readPilotNotices(form);
+    const cards = [...form.querySelectorAll('div.infoHeader')].map(header => {
+      const table = header.nextElementSibling;
+      return drawFormCard(clean(header.textContent), table ? readPilotFields(table) : []);
+    });
+    if (!cards.some(Boolean)) throw new Error('pilot form not recognised');
+    const submit = drawSubmit(form.querySelectorAll('input[type="submit"]'));
+    [...form.children].forEach(hide);
+    form.prepend(...cards.filter(Boolean), submit);
+
+    const main = el('main');
+    const others = [...document.body.children];
+    main.append(el('h1', 'pgfm-heading', 'Edit pilot profile'), actions, ...notices, form);
+    others.forEach(hide);
+    document.body.append(main);
+    root = main;
+    useLightStyles();
+    menuGroups.splice(0, menuGroups.length, ...forumMenu());
+  }
+
+  /** Messages such as "profile updated" stand above the form, next to the hidden calendar and dialogs. */
+  function readPilotNotices(form) {
+    const siblings = [...form.parentElement.childNodes];
+    const text = siblings.slice(0, siblings.indexOf(form)).filter(node => {
+      if (node.nodeType === Node.TEXT_NODE) return clean(node.data);
+      return node.nodeType === Node.ELEMENT_NODE && !node.matches('script, style, link')
+        && clean(node.textContent) && node.offsetHeight && getComputedStyle(node).visibility !== 'hidden';
+    });
+    if (!text.length) return [];
+    const card = el('div', 'pgfm-card');
+    card.append(...text);
+    return [card];
+  }
+
+  /**
+   * Label cells are blue and the next cell has the field. Cells for the photo stand apart,
+   * to the right of unrelated fields, and the label of the upload is in the row above it.
+   */
+  function readPilotFields(table) {
+    const fields = [];
+    const photo = [];
+    let uploadLabel = '';
+    [...table.rows].forEach(row => {
+      let name = null;
+      [...row.cells].forEach(cell => {
+        const isLabel = cell.matches('[bgcolor="#E9EDF5" i]');
+        if (isLabel && cell.colSpan > 1) uploadLabel = clean(cell.textContent);
+        if (isLabel) {
+          name = cell;
+          return;
+        }
+        if (hasContent(cell)) {
+          const control = el('div', 'pgfm-control');
+          const isPhoto = !!cell.querySelector('input[name^="PilotPhoto"]');
+          const isUpload = isPhoto && !!cell.querySelector('input[type="file"]');
+          const title = cell.querySelector('strong');
+          const text = isUpload ? uploadLabel : isPhoto && title ? clean(title.textContent) : name ? clean(name.textContent) : '';
+          if (isPhoto && !isUpload) hide(title);
+          control.append(...cell.childNodes);
+          (isPhoto ? photo : fields).push(drawPilotField(text, control));
+        }
+        name = null;
+      });
+    });
+    return [...photo, ...fields];
+  }
+
+  function drawPilotField(text, control) {
+    const field = drawControl(text, control);
+    if (!text) hide(field.firstChild);
+    linksIn(control).filter(a => a.matches('[onclick]')).forEach(a => {
+      [a.previousSibling, a.nextSibling].forEach(node => {
+        if (node && node.nodeType === Node.TEXT_NODE) node.data = clean(node.data.replace(/[[\]]/g, ''));
+      });
+      toButton(a);
+    });
+    const calendar = control.querySelector('a[href^="javascript:showCalendar"]');
+    if (calendar) attempt('date picker', () => addDatePicker(field, calendar));
+    return field;
+  }
+
+  /**
+   * This date can only be picked in a small desktop calendar. The date picker of the phone fills the
+   * same field in the same format. A date it cannot read stays visible above it until a new one is picked.
+   */
+  function addDatePicker(field, calendar) {
+    const input = field.querySelector('input[readonly]');
+    const parts = input.value.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);
+    const picker = el('input');
+    picker.type = 'date';
+    picker.id = 'pgfm-date';
+    if (parts) {
+      const [day, month] = parts.slice(1).map(part => part.padStart(2, '0'));
+      const shortYear = new Date().getFullYear() % 100;
+      const year = parts[3].length === 4 ? parts[3] : (Number(parts[3]) > shortYear ? '19' : '20') + parts[3];
+      picker.value = `${year}-${month}-${day}`;
+    }
+    picker.addEventListener('change', () => {
+      input.value = picker.value.split('-').reverse().join('.');
+    });
+    input.after(picker);
+    if (picker.value || !input.value.trim()) hide(input);
+    else input.setAttribute('aria-label', 'Current value');
+    hide(calendar);
+    const label = field.querySelector('label.pgfm-label');
+    label.htmlFor = picker.id;
+    label.textContent = label.textContent.replace(/\s*\(.*\)$/, '');
+  }
+
+  /** The flight database has a menu of its own, so the way back into the forum is listed here. */
+  function forumMenu() {
+    const entries = [
+      ['Forum index', '/index.php'],
+      ['Private messages', '/privmsg.php?folder=inbox'],
+      ['Your posts', '/search.php?search_id=egosearch'],
+      ['Edit your profile', '/profile.php?mode=editprofile'],
+      ['Leonardo', '/leonardo/']
+    ];
+    return [{ name: 'Forum', items: entries.map(([label, href]) => ({ key: href, label, href })) }];
+  }
+
+  // ---------- member list, who is online, favorites, contacts, FAQ ----------
+
+  /** The heading of these pages. The breadcrumb row above the table is no longer needed then. */
+  function drawPageTop(table, title) {
+    const crumbs = el('nav', 'pgfm-crumbs');
+    const home = linksIn(root).find(a => a.matches('.nav[href^="index.php"]'));
+    if (home) {
+      const row = home.closest('table') || home;
+      crumbs.append(toShortLink(home, 'Forums'));
+      if (!row.contains(table) && !row.querySelector('select')) hide(row);
+    }
+    return [el('h1', 'pgfm-heading', title), crumbs];
+  }
+
+  function buildMembersPage() {
+    const table = [...document.querySelectorAll('table.forumline')].find(other => other.querySelector('a[href*="mode=viewprofile"]'));
+    const form = table.closest('form');
+    const sort = form.querySelector('select[name="mode"]');
+    const sortRow = sort.closest('table');
+    const filter = el('div', 'pgfm-card pgfm-filter');
+    filter.append(labelFor(sort, 'Sort by'), sort, ...sortRow.querySelectorAll('select[name="order"], input[type="submit"]'));
+
+    const cards = [...table.rows].map(row => attempt('member card', () => buildMemberCard(row))).filter(Boolean);
+    pager = buildPager();
+    table.before(...drawPageTop(table, 'Members'), filter, ...cards);
+    hide(sortRow);
+    hide(table);
+    placePager(cards[cards.length - 1]);
+    hideForumJump();
+  }
+
+  function buildMemberCard(row) {
+    const [name, realName] = linksIn(row).filter(a => /mode=viewprofile/.test(hrefOf(a)) && labelOf(a));
+    if (!name) return null;
+    const textUnder = label => {
+      const cell = cellUnder(row, label);
+      return cell ? clean(cell.textContent) : '';
+    };
+    const posts = textUnder('Posts');
+    const joined = textUnder('Joined');
+    const facts = el('div', 'pgfm-meta');
+    const fullName = realName ? labelOf(realName) : '';
+    [
+      /hidden to guests/.test(fullName) || fullName === labelOf(name) ? '' : fullName,
+      textUnder('Location'),
+      joined && 'Joined ' + joined,
+      posts && posts + (posts === '1' ? ' post' : ' posts')
+    ].filter(Boolean).forEach(text => facts.append(el('span', null, text)));
+
+    const names = [
+      [/privmsg\.php/, 'Message'],
+      [/op=pilot_profile_stats|pilot_profile_stats/, 'Flight stats'],
+      [/op=pilot_profile&|\/leonardo\/pilot\//, 'Pilot profile'],
+      [/^mailto:|mode=email/, 'Email']
+    ];
+    const buttons = el('div', 'pgfm-post-foot');
+    linksIn(row).forEach(a => {
+      const known = names.find(entry => entry[0].test(hrefOf(a)));
+      if (known) buttons.append(toButton(a, known[1]));
+    });
+    const website = cellUnder(row, 'Website');
+    if (website) buttons.append(...linksIn(website).map(a => toButton(a, 'Website')));
+
+    name.classList.add('pgfm-title');
+    const card = el('div', 'pgfm-card pgfm-member');
+    card.append(name, facts, buttons);
+    return card;
+  }
+
+  /** A title row starts a group. Hundreds of guests would push everything else away, so they are folded. */
+  function buildOnlinePage() {
+    const table = document.querySelector('table.forumline');
+    const cards = [];
+    [...table.rows].forEach(row => {
+      if (row.querySelector(':scope > td.catSides')) {
+        const title = clean(row.textContent).replace(/^There (is|are) | online$/g, '');
+        const card = /guest/i.test(title) ? buildFold(title, []) : el('section', 'pgfm-card');
+        if (!card.matches('details')) card.append(el('h2', 'pgfm-card-title', title));
+        cards.push(card);
+      } else if (cards.length && row.cells.length >= 3) {
+        const card = cards[cards.length - 1];
+        (card.querySelector('.pgfm-fold-body') || card).append(drawVisitor(row));
+      }
+    });
+    if (!cards.length) throw new Error('no groups found');
+    table.before(...drawPageTop(table, 'Who is online'), ...cards);
+    hide(table);
+    hideForumJump();
+  }
+
+  function drawVisitor(row) {
+    const [who, when, where] = row.cells;
+    const entry = el('div', 'pgfm-visitor');
+    const name = linksIn(who)[0] || el('span', null, clean(who.textContent));
+    const time = clean(when.textContent);
+    const clock = el('span', 'pgfm-date', (time.match(/\d+:\d\d(?: ?[ap]m)?(?: UTC)?$/i) || [time])[0]);
+    clock.title = time;
+    entry.append(name, clock, ...linksIn(where).slice(0, 1));
+    return entry;
+  }
+
+  function buildFavoritesPage() {
+    const table = document.querySelector('table.forumline');
+    const cards = [...table.rows].filter(row => !row.querySelector('th') && hasContent(row)).map(row => {
+      const title = linksIn(row).find(a => TOPIC_LINK.test(hrefOf(a)) && labelOf(a));
+      const card = el('div', 'pgfm-card');
+      if (!title) {
+        card.append(contentOf(row, 'pgfm-body'));
+        return card;
+      }
+      title.classList.add('pgfm-title');
+      const facts = el('div', 'pgfm-meta');
+      ['Replies', 'Views'].forEach(label => {
+        const cell = cellUnder(row, label);
+        if (cell && clean(cell.textContent)) facts.append(el('span', null, clean(cell.textContent) + ' ' + label.toLowerCase()));
+      });
+      const remove = cellUnder(row, 'Delete');
+      const buttons = el('div', 'pgfm-post-foot');
+      if (remove) buttons.append(...linksIn(remove).map(a => toButton(a, 'Remove')), ...remove.querySelectorAll('input'));
+      card.append(title, facts, buttons);
+      return card;
+    });
+    table.before(...drawPageTop(table, 'Edit favorites'), ...cards);
+    hide(table);
+    hideForumJump();
+  }
+
+  /** Buddies, ignored members and so on. The form for adding a member stays where it is. */
+  function buildContactPage() {
+    const table = document.querySelector('table.forumline');
+    const tabs = [...table.querySelectorAll('td.bodyline a[href]')];
+    if (!tabs.length) throw new Error('list names not found');
+    const actions = el('div', 'pgfm-actions');
+    const type = new URLSearchParams(location.search).get('type') || 'buddy';
+    const row = tabs[0].closest('tr');
+    tabs.forEach(a => {
+      if (hrefOf(a).endsWith('type=' + type)) a.setAttribute('aria-current', 'page');
+      actions.append(toButton(a));
+    });
+    hide(row);
+    const header = table.querySelector('th');
+    table.before(...drawPageTop(table, clean(header.textContent)), actions);
+    hide(header.closest('tr'));
+
+    const list = document.forms.user_list;
+    if (list) attempt('contact list', () => buildContactList(list));
+    hideForumJump();
+  }
+
+  function buildContactList(form) {
+    const table = form.querySelector('table.forumline');
+    const title = table.querySelector('.catHead');
+    const rows = [...table.rows].filter(row => row.querySelector('input[type="checkbox"]'));
+    const entries = rows.map(row => {
+      const entry = el('div', 'pgfm-visitor pgfm-contact');
+      const name = linksIn(row).find(a => /mode=viewprofile/.test(hrefOf(a)) && labelOf(a));
+      const mark = el('label', 'pgfm-mark');
+      const box = row.querySelector('input[type="checkbox"]');
+      box.setAttribute('aria-label', 'Select ' + labelOf(name));
+      mark.append(box);
+      entry.append(name, mark);
+      return entry;
+    });
+    const controls = [...table.rows].filter(row => row.querySelector('input[type="submit"]'))
+      .map(row => contentOf(row, 'pgfm-contact-actions'));
+    const box = el('div');
+    if (title) box.append(el('h2', 'pgfm-card-title', clean(title.textContent)));
+    box.append(...entries, ...controls);
+    table.before(box);
+    hide(table);
+  }
+
+  /** One fold per question. The list of questions at the top is no longer needed then. */
+  function buildFaqPage() {
+    const tables = [...document.querySelectorAll('table.forumline')];
+    const index = tables.find(table => table.querySelector('th'));
+    const layout = [];
+    tables.filter(table => table !== index).forEach(table => {
+      [...table.rows].forEach(row => {
+        const category = row.querySelector(':scope > .catHead');
+        if (category) layout.push(el('h2', 'pgfm-category', clean(category.textContent)));
+        else if (row.querySelector('a[name]')) layout.push(buildQuestion(row));
+      });
+    });
+    if (!layout.some(node => node.matches('details'))) throw new Error('no questions found');
+    index.before(...drawPageTop(index, clean(index.querySelector('th').textContent)), ...layout);
+    tables.forEach(hide);
+    hideForumJump();
+    window.addEventListener('hashchange', scrollToHash); // questions link to each other
+  }
+
+  /** Two tables with a row for every day since 2005, newest first. They start with the last 30 days. */
+  function buildStatsPage() {
+    const tables = [...document.querySelectorAll('table.txt1 table.txt1')];
+    if (!tables.length) throw new Error('no statistics found');
+    const outer = tables[0].parentElement.closest('table');
+    const cards = tables.map(table => {
+      const title = table.rows[0];
+      const card = el('section', 'pgfm-card pgfm-stats');
+      const graph = table.querySelector('img');
+      const all = el('button', 'pgfm-btn', 'Show all days');
+      all.type = 'button';
+      all.addEventListener('click', () => {
+        table.classList.remove('pgfm-recent');
+        hide(all);
+      });
+      card.append(el('h2', 'pgfm-card-title', clean(title.textContent)));
+      if (graph) {
+        hide(graph.closest('tr'));
+        card.append(graph);
+      }
+      hide(title);
+      table.classList.add('pgfm-recent');
+      card.append(table, all);
+      return card;
+    });
+    outer.before(el('h1', 'pgfm-heading', 'Site stats'), ...cards);
+    hide(outer);
+  }
+
+  function buildQuestion(row) {
+    const anchor = row.querySelector('a[name]');
+    const heading = anchor.parentElement;
+    const fold = el('details', 'pgfm-card pgfm-fold');
+    const summary = el('summary', null, clean(heading.textContent));
+    summary.prepend(anchor);
+    hide(heading);
+    linksIn(row).filter(a => /^#top$/i.test(hrefOf(a))).forEach(hide);
+    fold.append(summary, contentOf(row, 'pgfm-body pgfm-fold-body'));
+    return fold;
+  }
+
   function profileLabel(a) {
     if (/mode=viewprofile/.test(hrefOf(a))) return 'Profile';
     return /op=pilot_profile/.test(hrefOf(a)) ? 'Pilot profile' : '';
@@ -1543,8 +2066,13 @@
 
   /** The forum list jumps as soon as it changes. The menu covers the same ground. */
   function hideForumJump() {
-    const jump = document.forms.jumpbox;
-    if (jump) hide(topLevel(jump));
+    const jump = document.forms.jumpbox || document.querySelector('select[onchange*="jumpbox"]');
+    if (!jump) return;
+    const block = topLevel(jump);
+    // The form of the member list goes on to the end of the page and contains this field too.
+    const isShared = !!block.querySelector('.pgfm-card');
+    if (!isShared) hide(block);
+    else hide(jump.matches('form') ? jump : jump.closest('table'));
   }
 
   /** The block of the page content that contains the node. */
@@ -1625,9 +2153,11 @@
     const label = known ? known[1] : labelOf(a) || (icon && icon.alt) || '';
     if (!label || href === '#') return;
     const target = new URL(a.href);
+    // The light template links to a page of the flight database that is empty.
+    if (target.searchParams.get('op') === 'reg_stats') target.search = '?name=stats';
     const key = target.pathname + target.search;
     if (groups.some(group => group.items.some(item => item.key === key))) return;
-    groups[groups.length - 1].items.push({ key, label, href: a.href });
+    groups[groups.length - 1].items.push({ key, label, href: target.href });
   }
 
   function buildHeader() {
@@ -1776,6 +2306,9 @@
     const id = decodeURIComponent(location.hash.slice(1));
     if (!id || id === 'top') return;
     const target = document.getElementsByName(id)[0] || document.getElementsByName(id.replace(/^p/, ''))[0];
-    if (target) target.scrollIntoView();
+    if (!target) return;
+    const fold = target.closest('details');
+    if (fold) fold.open = true;
+    target.scrollIntoView();
   }
 })();
