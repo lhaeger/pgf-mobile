@@ -95,7 +95,7 @@ There is no test forum, so please be considerate:
 |---|---|
 | Safari on iOS 27.3, simulated iPhone 17 | Public pages, dark mode, landscape, menu, linked posts |
 | Safari on iOS 27.3, simulated 11-inch iPad Air | Topic, all topics, index |
-| Safari's engine on macOS | Public pages at phone and tablet width. Reply form, inbox and message with copies of the pages |
+| Safari's engine on macOS | Public pages at phone and tablet width. Reply form, inbox, message and member profile with copies of the pages |
 | Chromium with phone emulation, signed in | Topic, lists, reply, quote, edit, new topic, preview, private messages |
 | Chromium at tablet width, signed in | Reply, inbox and topic in the subSilver style |
 | Safari's engine on macOS at phone width, signed out | Topic, forum, all topics, index, search results and new topic in the p19, subSilver and Modern styles, compared with the light template. Search form and login in subSilver |

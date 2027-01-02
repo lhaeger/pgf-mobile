@@ -553,6 +553,27 @@ html.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }
 .pgfm .pgfm-warning { border-color: var(--alert); font-size: 14px; }
 .pgfm .pgfm-warning summary { color: var(--alert); }
 
+/* ---------- member profiles ---------- */
+
+.pgfm .pgfm-profile-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.pgfm .pgfm-profile-head img { flex: none; max-width: 96px; height: auto; max-height: 128px; border-radius: 6px; }
+.pgfm .pgfm-profile-head .pgfm-heading { margin: 0; }
+.pgfm .pgfm-profile-head .postdetails { font-size: 14px; }
+.pgfm .pgfm-card-title { margin: 0 0 6px; color: var(--text); font-size: 16px; }
+
+.pgfm .pgfm-facts {
+  display: grid;
+  grid-template-columns: minmax(88px, 32%) 1fr;
+  margin: 0;
+}
+
+.pgfm .pgfm-facts > * { margin: 0; padding: 7px 0; border-top: 1px solid var(--line); }
+.pgfm .pgfm-facts dt { padding-right: 10px; color: var(--muted); font-size: 14px; line-height: 24px; }
+.pgfm .pgfm-facts dd { min-width: 0; }
+.pgfm .pgfm-facts dd :is(span, font, b, div, a) { font-size: 16px; font-weight: 400; text-align: left; }
+.pgfm .pgfm-facts dd .genmed { color: var(--muted); font-size: 14px; }
+.pgfm .pgfm-facts dd img { max-width: 100%; height: auto; }
+
 /* ---------- pager ---------- */
 
 .pgfm .pgfm-pager {

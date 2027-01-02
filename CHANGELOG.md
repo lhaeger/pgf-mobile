@@ -10,6 +10,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Topics can show the karma total of each post. Turn on **Show karma totals** at the end of the **Menu**. It is off at first, because the pages take longer to load. The setting only applies to this browser and does not change the style in your account.
+- Member profiles have their own layout: picture and name on top, buttons for messages, posts and flights, and the details in short lists. Empty fields are left out.
 
 ### Fixed
 

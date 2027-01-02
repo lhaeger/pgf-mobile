@@ -140,9 +140,9 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Known limits
 
-- The phone pages of the forum show no avatars, so the script cannot show them either.
+- The phone pages of the forum show no avatars in topics, so the script cannot show them there. You find them in the profile of a member.
 - Karma totals are off at first, because pages with them take longer to load. To see them in topics, open **Menu** and turn on **Show karma totals** at the end. This does not work if the style saved in your account is ultraLite.
-- Profile, favorites and contact pages only get larger text and fields, no layout of their own.
+- Favorites and contact pages, and the page to edit your profile, only get larger text and fields, no layout of their own.
 - If the forum changes its pages, the layout can break until the script is updated.
 
 ## Want to help with the code?

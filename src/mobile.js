@@ -47,7 +47,8 @@
       search: buildSearchResults,
       editor: buildEditorPage,
       messages: buildMessageListPage,
-      message: buildMessagePage
+      message: buildMessagePage,
+      profile: buildProfilePage
     });
     tidyPosts();
   } else if (template === 'full' && isPhone()) {
@@ -56,7 +57,8 @@
       buildPage({
         editor: buildEditorPage,
         messages: buildMessageListPage,
-        message: buildMessagePage
+        message: buildMessagePage,
+        profile: buildProfilePage
       });
     }
     tidyPosts();
@@ -111,6 +113,9 @@
     if (file === 'privmsg.php') {
       if (document.querySelector('form[name="privmsg_list"]')) return 'messages';
       if (document.querySelector('form table.forumline .postbody')) return 'message';
+    }
+    if (file === 'profile.php' && document.querySelector('table.forumline td.catRight') && /mode=viewprofile/.test(location.search)) {
+      return 'profile';
     }
     return known[file] || 'other';
   }
@@ -1426,6 +1431,98 @@
   }
 
   /** The icons of the forum profile and the pilot profile have the same description. */
+  /** The profile has a table with the forum data, followed by tables with the pilot data from Leonardo. */
+  function buildProfilePage() {
+    const table = document.querySelector('td.catRight').closest('table.forumline');
+    const blocks = [...table.parentElement.children];
+    const pilotTables = blocks.slice(blocks.indexOf(table) + 1).filter(block => block.matches('table.genmed'));
+    const rows = [...table.querySelectorAll('tr')].filter(row => row.cells.length === 2 && /:$/.test(clean(row.cells[0].textContent)));
+    const contactLists = linksIn(table).filter(a => /contact\.php/.test(hrefOf(a)));
+
+    const actions = el('div', 'pgfm-actions');
+    actions.append(...[...rows, ...pilotTables].flatMap(readProfileActions));
+    actions.prepend(...actions.querySelectorAll('a[href*="privmsg.php"]'));
+    const facts = drawFacts(rows.map(row => [row.cells[0], row.cells[1]]));
+
+    const card = el('div', 'pgfm-card');
+    card.append(drawProfileHead(table), actions, ...facts);
+    const cards = [card, ...pilotTables.flatMap(buildPilotCards)];
+    if (contactLists.length) {
+      const buttons = el('div', 'pgfm-actions');
+      buttons.append(...contactLists.map(a => toButton(a)));
+      cards.push(buildFold('Buddy and ignore lists', [buttons]));
+    }
+    table.before(...cards);
+    [blocks[blocks.indexOf(table) - 1], table, ...pilotTables].forEach(hide);
+    hideForumJump();
+  }
+
+  function drawProfileHead(table) {
+    const cell = table.querySelector('td.catLeft').closest('tr').nextElementSibling.cells[0]; // picture and donor note
+    const name = clean(table.querySelector('th').textContent).replace(/^.*? :: /, '');
+    const head = el('div', 'pgfm-profile-head');
+    const title = el('div');
+    title.append(el('h1', 'pgfm-heading', name), ...cell.querySelectorAll('.postdetails'));
+    head.append(...cell.querySelectorAll('img'), title);
+    return head;
+  }
+
+  /** Links that only have a picture or belong to the number of posts become buttons. */
+  function readProfileActions(source) {
+    const names = [
+      [/privmsg\.php\?mode=post/, 'Send message'],
+      [/search_author=/, 'All posts'],
+      [/search_id=egobest/, 'Best posts'],
+      [/op=pilot_profile_stats/, 'Flight stats'],
+      [/op=list_flights/, 'Flights']
+    ];
+    return linksIn(source).flatMap(a => {
+      const known = names.find(entry => entry[0].test(hrefOf(a)));
+      const icon = a.querySelector('img');
+      return known || (icon && icon.alt && !labelOf(a)) ? [toButton(a, known && known[1])] : [];
+    });
+  }
+
+  /** A title row starts a section. Below it, label cells are blue and the value follows in the next cell. */
+  function buildPilotCards(table) {
+    const sections = [];
+    [...table.rows].forEach(row => {
+      if (row.querySelector(':scope > td[bgcolor="006699"]')) {
+        sections.push({ title: clean(row.textContent).replace(/\s*\(.*\)$/, ''), facts: [] });
+      } else if (sections.length) {
+        const { facts } = sections[sections.length - 1];
+        row.querySelectorAll(':scope > td[bgcolor="#E9EDF5"]').forEach(label => facts.push([label, label.nextElementSibling]));
+        const photo = row.querySelector('a[href*="PilotPhoto"]');
+        if (photo) facts.push([el('span', null, 'Photo'), photo.parentElement, photo]);
+      }
+    });
+    return sections.flatMap(({ title, facts }) => {
+      const list = drawFacts(facts);
+      if (!list.length) return [];
+      const card = el('section', 'pgfm-card');
+      card.append(el('h2', 'pgfm-card-title', title), ...list);
+      return [card];
+    });
+  }
+
+  /** Labels with their values, without the empty ones. Returns an empty list if nothing is left. */
+  function drawFacts(facts) {
+    const list = el('dl', 'pgfm-facts');
+    facts.forEach(([label, cell, only]) => {
+      if (!cell) return;
+      const value = el('dd');
+      value.append(...(only ? [only] : cell.childNodes));
+      value.querySelectorAll('table.bodyline').forEach(hide); // the bar of the upload quota
+      value.querySelectorAll('span').forEach(part => {
+        if (clean(part.textContent) === '-') hide(part); // stood between two links
+      });
+      const isEmpty = /^(n\/a)?$/i.test(clean(value.textContent)) && !value.querySelector('a > img');
+      if (isEmpty) cell.append(...value.childNodes);
+      else list.append(el('dt', null, clean(label.textContent).replace(/:$/, '')), value);
+    });
+    return list.childElementCount ? [list] : [];
+  }
+
   function profileLabel(a) {
     if (/mode=viewprofile/.test(hrefOf(a))) return 'Profile';
     return /op=pilot_profile/.test(hrefOf(a)) ? 'Pilot profile' : '';
