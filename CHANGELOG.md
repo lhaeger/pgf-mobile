@@ -16,10 +16,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The settings in the menu are now called **PGF Mobile Settings** and show the installed version.
 - The script now also runs on the addresses of Leonardo, because the page to edit your pilot profile is there. It leaves all other Leonardo pages as they are.
 
 ### Fixed
 
+- **Top** below a post scrolls to the top of the page again.
 - YouTube videos fit the screen in all forum styles. Before, the desktop styles, which phones also get with **Show karma totals**, cut off the player with its pause and full screen buttons.
 - Vimeo videos can be opened in full screen.
 - **Site stats** in the menu opened an empty page on many phones.

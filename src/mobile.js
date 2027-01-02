@@ -2197,7 +2197,10 @@
       step.append(stepLink(pager.next, '›', 'Next page'));
       bar.append(step);
     }
-    document.body.prepend(bar);
+    // Target of the "Top" links. The original is hidden with the old header, and browsers do not scroll to hidden targets.
+    const top = el('a', 'pgfm-top');
+    top.name = 'top';
+    document.body.prepend(top, bar);
   }
 
   function pageTitle() {
@@ -2262,7 +2265,9 @@
       });
       sheet.append(el('h2', null, group.name), list);
     });
-    if (isPhone()) sheet.append(el('h2', null, 'Settings'), buildKarmaSwitch());
+    if (isPhone()) {
+      sheet.append(el('h2', null, 'PGF Mobile Settings'), buildKarmaSwitch(), el('p', 'pgfm-menu-version', 'Version ' + VERSION));
+    }
     dialog.append(sheet);
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close(); // tap outside the sheet

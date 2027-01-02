@@ -135,6 +135,9 @@ html.pgfm-light body > a.gensmall {
 
 /* ---------- header ---------- */
 
+/* Without a place of its own, Safari would use the position of the sticky header next to it. */
+.pgfm .pgfm-top { position: absolute; top: 0; }
+
 .pgfm .pgfm-header {
   position: sticky;
   top: 0;
@@ -722,6 +725,7 @@ html.pgfm-light .pgfm-mail .pgfm-meta .postdetails { color: var(--muted); }
 
 .pgfm .pgfm-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .pgfm .pgfm-switch input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.pgfm .pgfm-menu-version { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 .pgfm .pgfm-switch small { display: block; color: var(--muted); font-size: 13px; }
 
 .pgfm .pgfm-sheet ul {

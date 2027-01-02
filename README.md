@@ -121,7 +121,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 [Open an issue](https://github.com/lhaeger/pgf-mobile/issues/new) (needs a free GitHub account) or send me a PM on PGF. Please include:
 
 - your phone and browser, for example "Pixel 8, Firefox"
-- the version, for example "PGF mobile 0.5.3". It is at the very bottom of every forum page, below "Powered by phpBB"
+- the version, for example "PGF mobile 0.5.3". It is at the end of the **Menu**, and at the very bottom of every forum page
 - the address of the page
 - what you expected and what happened instead
 - a screenshot, if you can. **Hide private messages and anything else that is personal.** Issues are public.
@@ -136,14 +136,14 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Update or remove it
 
-**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the very bottom of every forum page. The [changelog](CHANGELOG.md) lists what is new in each version.
+**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the end of the **Menu** and at the very bottom of every forum page. The [changelog](CHANGELOG.md) lists what is new in each version.
 
 **Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before. If you have turned on **Show karma totals**, turn it off first. Otherwise you may get the small desktop pages for up to 30 days.
 
 ## Known limits
 
 - The phone pages of the forum show no avatars in topics, so the script cannot show them there. You find them in the profile of a member.
-- Karma totals are off at first, because pages with them take longer to load. To see them in topics, open **Menu** and turn on **Show karma totals** at the end. This does not work if the style saved in your account is ultraLite.
+- Karma totals are off at first, because pages with them take longer to load. To see them in topics, open **Menu** and turn on **Show karma totals** under **PGF Mobile Settings**. This does not work if the style saved in your account is ultraLite.
 - Leonardo and the photo gallery keep their desktop pages. Only the page to edit your pilot profile has a phone layout.
 - If the forum changes its pages, the layout can break until the script is updated.
 
