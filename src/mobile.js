@@ -21,6 +21,8 @@
   const DATE = String.raw`\w{3} \w{3} \d+, \d{4} [\d:]+(?: ?[ap]m)?(?: UTC)?`;
   const LAST_POST = new RegExp(`Last Post\\s*:\\s*(${DATE}|[^,]+)`, 'i');
   const PAGE_LABEL = /^(\d+|Next|Previous)$/;
+  const STYLE_COOKIE = 'phpbb2mysql_style';
+  const KARMA_SETTING = 'pgfm-karma-totals';
 
   if (document.documentElement.classList.contains('pgfm') || !isMobileDevice()) return;
 
@@ -65,6 +67,7 @@
   attempt('header', buildHeader);
   attempt('bottom bar', buildBottomBar);
   attempt('version', showVersion);
+  attempt('karma setting', renewKarmaTotals);
   attempt('scroll', scrollToHash);
 
   function buildPage(builders) {
@@ -1595,11 +1598,58 @@
       });
       sheet.append(el('h2', null, group.name), list);
     });
+    if (isPhone()) sheet.append(el('h2', null, 'Settings'), buildKarmaSwitch());
     dialog.append(sheet);
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close(); // tap outside the sheet
     });
     return dialog;
+  }
+
+  // ---------- karma totals ----------
+  // Only the desktop templates contain them. The style cookie makes the forum send one to this
+  // browser. It does not change the style saved in the account.
+
+  function buildKarmaSwitch() {
+    const input = el('input');
+    input.type = 'checkbox';
+    input.setAttribute('role', 'switch');
+    input.checked = hasStyleCookie();
+    input.addEventListener('change', () => {
+      attempt('karma setting', () => saveKarmaTotals(input.checked));
+      if (page === 'topic' && !hasUnsentText()) location.reload(); // other pages have no totals
+    });
+    const text = el('span', null, 'Show karma totals');
+    text.append(el('small', null, 'In topics. Pages take longer to load.'));
+    const label = el('label', 'pgfm-switch');
+    label.append(input, text);
+    return label;
+  }
+
+  function hasStyleCookie() {
+    return document.cookie.split('; ').some(entry => entry.startsWith(STYLE_COOKIE + '='));
+  }
+
+  function hasUnsentText() {
+    const message = document.querySelector(MESSAGE_FIELD);
+    return !!message && message.value.trim() !== '';
+  }
+
+  function saveKarmaTotals(on) {
+    writeStyleCookie(on ? 30 : 0);
+    if (on) localStorage.setItem(KARMA_SETTING, 'on');
+    else localStorage.removeItem(KARMA_SETTING);
+  }
+
+  /** The cookie ends after 30 days, so a phone without this script gets its usual pages back. */
+  function renewKarmaTotals() {
+    if (localStorage.getItem(KARMA_SETTING) === 'on') writeStyleCookie(30);
+  }
+
+  /** Same domain and path as the forum uses, so this also removes the cookie "Change Style" has set. */
+  function writeStyleCookie(days) {
+    const subSilver = 1; // only guests get the style named here, members the one of their account
+    document.cookie = `${STYLE_COOKIE}=${subSilver}; domain=paraglidingforum.com; path=/; max-age=${days * 86400}; SameSite=Lax; Secure`;
   }
 
   /** The layout changed after loading, so jump to the linked post again. */

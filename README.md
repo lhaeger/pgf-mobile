@@ -129,18 +129,19 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 - The script only runs on paraglidingforum.com. It does not touch Leonardo or the photo gallery or any other website.
 - It collects nothing and sends nothing to anyone. Posting and logging in still go straight from your browser to the forum.
 - Like any script of this kind, it could in theory read what you see and type on the forum. So only install it from this page. The [complete source code](src/) is here for anyone to check.
+- If you turn on **Show karma totals**, the script sets the forum's own style cookie in this browser and remembers your choice there.
 - Your script app may look for new versions here on GitHub.
 
 ## Update or remove it
 
 **Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the very bottom of every forum page. The [changelog](CHANGELOG.md) lists what is new in each version.
 
-**Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before.
+**Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before. If you have turned on **Show karma totals**, turn it off first. Otherwise you may get the small desktop pages for up to 30 days.
 
 ## Known limits
 
 - The phone pages of the forum show no avatars, so the script cannot show them either.
-- Karma totals of members and posts only appear if the forum sends one of its desktop styles to your phone. Its phone pages do not contain them.
+- Karma totals are off at first, because pages with them take longer to load. To see them in topics, open **Menu** and turn on **Show karma totals** at the end. This does not work if the style saved in your account is ultraLite.
 - Profile, favorites and contact pages only get larger text and fields, no layout of their own.
 - If the forum changes its pages, the layout can break until the script is updated.
 

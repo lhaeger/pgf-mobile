@@ -9,11 +9,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Topics show the karma total of each member below the name, if the forum sends one of its desktop styles to your phone. The phone pages of the forum do not contain it.
+- Topics can show the karma totals of members and posts. Turn on **Show karma totals** at the end of the **Menu**. It is off at first, because the pages take longer to load. The setting only applies to this browser and does not change the style in your account.
 
 ### Fixed
 
-- Signed-in members see the karma total of each post too, next to the plus and minus buttons. Before, only guests saw it.
+- Signed-in members whose phone already gets a desktop style see the karma total of each post too. Before, only guests saw it.
 
 ## [0.5.4] - 2027-01-02
 
