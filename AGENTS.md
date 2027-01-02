@@ -32,6 +32,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 - **`.bodyline` is ambiguous.** Only a `td.bodyline` outside of `table.forumline` marks the desktop template. The phone inbox contains a `table.bodyline`, and the contact lists use `td.bodyline` for their tabs in every style.
 - **A cookie turns phone detection off.** With `phpbb2mysql_style` set, a phone gets a desktop template: the style of the account, or for guests the one in the cookie. Without it, phones get the light template.
 - **Desktop styles differ.** The guest style has `#nav` and `a.trigger` menus, subSilver has `table.mainmenu`.
+- **Videos are only embedded for members**, guests see a note. The light template uses an iframe for YouTube, desktop templates Flash code (`object` and `embed`), which `repairVideos()` replaces.
 - **Leonardo is a separate application** under `/leonardo` and `/modules.php`. The script returns at once there, except for the pilot profile form on phones and the forum's statistics (`name=stats`).
 - **The birth date in the pilot form is read-only.** The site fills it from a desktop calendar. `addDatePicker()` writes the same format, `dd.mm.yyyy`.
 - **A form can sit directly in a table row** (adding a contact). Its fields lose their form when they are moved, so they stay in place.

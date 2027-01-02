@@ -20,6 +20,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- YouTube videos fit the screen in all forum styles. Before, the desktop styles, which phones also get with **Show karma totals**, cut off the player with its pause and full screen buttons.
+- Vimeo videos can be opened in full screen.
 - **Site stats** in the menu opened an empty page on many phones.
 - The pages for buddy and ignore lists showed the old menu, and the links to the different lists were missing.
 

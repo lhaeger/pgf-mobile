@@ -73,6 +73,7 @@
     if (template === 'full') attempt('page frame', hideDesktopFrame);
     console.info(LOG, 'template "' + template + '": basic styling only');
   }
+  attempt('videos', repairVideos);
   attempt('header', buildHeader);
   attempt('bottom bar', buildBottomBar);
   attempt('version', showVersion);
@@ -247,6 +248,29 @@
     attempt('quotes', markQuotes);
     attempt('line breaks', () => document.querySelectorAll('.pgfm-body').forEach(tidyLineBreaks));
     attempt('long quotes', foldLongQuotes);
+  }
+
+  /**
+   * Desktop styles embed YouTube with Flash code of a fixed size. Safari puts a player of that size into
+   * it, and everything that does not fit the screen is cut off, controls included. The light template
+   * uses the current player of YouTube, so the desktop styles get the same one.
+   */
+  function repairVideos(target = document) {
+    target.querySelectorAll('embed[src]').forEach(embed => {
+      const video = embed.getAttribute('src').match(/^(?:https?:)?\/\/(?:www\.)?youtube\.com\/v\/([\w-]+)/);
+      if (!video) return;
+      const frame = el('iframe');
+      frame.src = 'https://www.youtube.com/embed/' + video[1];
+      frame.title = 'Video';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube refuses to play without it
+      (embed.closest('object') || embed).replaceWith(frame);
+    });
+    // Vimeo is embedded without the permission for full screen. It only counts when the player loads.
+    target.querySelectorAll('iframe[src^="https://player.vimeo.com/"]:not([allowfullscreen])').forEach(frame => {
+      frame.allowFullscreen = true;
+      frame.src = frame.getAttribute('src');
+    });
   }
 
   /** Quotes and code have a fixed light background. The class gives them the page colours. */
@@ -1357,6 +1381,7 @@
       const inner = frame.contentDocument;
       if (!inner || !inner.querySelector('.postbody') || inner.documentElement.classList.contains('pgfm')) return;
       addStyles(inner);
+      repairVideos(inner);
       inner.documentElement.classList.add('pgfm', 'pgfm-light', 'pgfm-page-review');
       inner.querySelectorAll('hr').forEach(hide);
       inner.querySelectorAll('.postdetails').forEach(details => {
