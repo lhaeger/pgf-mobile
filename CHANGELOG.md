@@ -1,0 +1,92 @@
+# Changelog
+
+All notable changes to PGF mobile are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
+to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.5.4] - 2027-01-02
+
+### Fixed
+
+- The style selector is now hidden for signed-in members too, not only for guests. It has no effect on the phone layout, but could change the style on your computer.
+
+## [0.5.3] - 2027-01-01
+
+### Added
+
+- The phone layout now works on all pages it covers, whichever forum style you use. New are search results, the editor and private messages in the desktop styles.
+- The script version is shown at the bottom of every forum page, below "Powered by phpBB".
+
+### Changed
+
+- Private messages have separate buttons for the forum profile and the pilot profile.
+
+### Fixed
+
+- Long quotes also fold when a topic opens at a newer post or is reloaded further down.
+- The links to the privacy policy and the imprint are back at the bottom of topics and lists in the desktop styles.
+
+## [0.4.1] - 2027-01-01
+
+### Fixed
+
+- Long quotes no longer stay open on iPhones.
+
+## [0.4.0] - 2027-01-01
+
+### Added
+
+- Topics, forums, all topics and the forum index get the phone layout in the desktop styles p19 and subSilver too. Before, members with one of these styles in their account could get the desktop pages on their phone.
+
+### Removed
+
+- The hint about requesting the mobile website. It did not help signed-in members.
+
+## [0.3.1] - 2027-01-01
+
+### Changed
+
+- The style selector is hidden on the phone pages. It has no effect there, but could change the style on your computer.
+
+## [0.3.0] - 2027-01-01
+
+### Added
+
+- Long quotes are cut to five lines. A button shows the full quote and folds it again.
+
+### Changed
+
+- Extra empty lines in posts are removed. Code boxes keep theirs.
+
+## [0.2.2] - 2027-01-01
+
+### Added
+
+- A hint on desktop pages that names the browser setting to change to get the phone layout. It can be closed for good.
+- A note below "Change Style" that the choice applies to all your devices.
+
+## [0.2.1] - 2026-12-28
+
+### Fixed
+
+- Quotes and code boxes in private messages and in the preview are readable in dark mode.
+
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- First version: a phone layout for paraglidingforum.com with readable text, big buttons, dark mode and a navigation bar at the bottom.
+
+[Unreleased]: https://github.com/lhaeger/pgf-mobile/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/lhaeger/pgf-mobile/compare/v0.5.3...v0.5.4
+[0.5.3]: https://github.com/lhaeger/pgf-mobile/compare/958c085...v0.5.3
+[0.4.1]: https://github.com/lhaeger/pgf-mobile/compare/606497c...958c085
+[0.4.0]: https://github.com/lhaeger/pgf-mobile/compare/9823f6b...606497c
+[0.3.1]: https://github.com/lhaeger/pgf-mobile/compare/9d0ceb1...9823f6b
+[0.3.0]: https://github.com/lhaeger/pgf-mobile/compare/ffe51aa...9d0ceb1
+[0.2.2]: https://github.com/lhaeger/pgf-mobile/compare/5b26176...ffe51aa
+[0.2.1]: https://github.com/lhaeger/pgf-mobile/compare/3183892...5b26176
+[0.2.0]: https://github.com/lhaeger/pgf-mobile/tree/3183892

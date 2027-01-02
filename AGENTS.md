@@ -22,6 +22,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 - `src/mobile.css`: colours are variables on `html.pgfm`, with dark values in one media query. Use the variables, never fixed colours.
 - `build.sh`: holds the userscript header, including `@version`.
 - `dist/pgf-mobile.user.js`: generated. Never edit it by hand, always commit it together with `src/`.
+- `CHANGELOG.md`: what changed for users, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Pitfalls
 
@@ -51,4 +52,4 @@ This is a real community with real accounts.
 1. Run `./build.sh` and commit `src/` and `dist/` together.
 2. Go through the checklist in [CONTRIBUTING.md](CONTRIBUTING.md#check-before-you-open-a-pull-request).
 3. Raise `@version` in `build.sh` only if the change should reach installed scripts.
-4. Update `README.md` when users will notice the change. It is written for non-developers: short, plain, no jargon.
+4. Update `README.md` when users will notice the change, and add the change to `CHANGELOG.md` under `[Unreleased]`. Both are written for non-developers: short, plain, no jargon.

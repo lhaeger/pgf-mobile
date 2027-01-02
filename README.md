@@ -133,7 +133,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Update or remove it
 
-**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the very bottom of every forum page.
+**Update:** open the script link from the setup steps again and install it the same way as the first time. Your script app may also do this by itself. The installed version is shown at the very bottom of every forum page. The [changelog](CHANGELOG.md) lists what is new in each version.
 
 **Remove:** turn off or delete "PGF mobile" in Userscripts, Violentmonkey or Tampermonkey. The forum then looks exactly as before.
 

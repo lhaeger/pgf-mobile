@@ -11,6 +11,7 @@ Thanks for helping. Bug reports from real phones are as valuable as code. The [R
 | `build.sh` | Combines both into one userscript and adds its header |
 | `dist/pgf-mobile.user.js` | The result. People install this file, so it is part of the repository |
 | `screenshots/` | Pictures for the README |
+| `CHANGELOG.md` | What changed in each version, written for the people who use the script |
 
 There are no dependencies. The build needs a shell and `python3`.
 
@@ -54,6 +55,7 @@ Script managers only offer an update when the version number goes up. It is set 
 
 ## Check before you open a pull request
 
+- [ ] Changes that users notice are listed in `CHANGELOG.md` under `[Unreleased]`, in plain language
 - [ ] No errors from `[pgf-mobile]` in the browser console
 - [ ] No sideways scrolling between 320 and 812 px
 - [ ] Buttons and fields at least 44 px high, input text at least 16 px (smaller text makes iOS zoom in)
