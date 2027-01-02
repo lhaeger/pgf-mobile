@@ -7,6 +7,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.8.2] - 2027-01-02
+
 ### Added
 
 - Topics can show the karma total of each post. Turn on **Show karma totals** at the end of the **Menu**. It is off at first, because the pages take longer to load. The setting only applies to this browser and does not change the style in your account.
@@ -94,7 +96,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - First version: a phone layout for paraglidingforum.com with readable text, big buttons, dark mode and a navigation bar at the bottom.
 
-[Unreleased]: https://github.com/lhaeger/pgf-mobile/compare/v0.5.4...HEAD
+[Unreleased]: https://github.com/lhaeger/pgf-mobile/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/lhaeger/pgf-mobile/compare/v0.5.4...v0.8.2
 [0.5.4]: https://github.com/lhaeger/pgf-mobile/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/lhaeger/pgf-mobile/compare/958c085...v0.5.3
 [0.4.1]: https://github.com/lhaeger/pgf-mobile/compare/606497c...958c085
