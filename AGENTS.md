@@ -23,6 +23,7 @@ There is no automated test suite. Say plainly what you checked and what you did 
 - `build.sh`: holds the userscript header, including `@version`.
 - `dist/pgf-mobile.user.js`: generated. Never edit it by hand, always commit it together with `src/`.
 - `CHANGELOG.md`: what changed for users, in the format of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+- `.github/workflows/release.yml`: publishes a GitHub release when a tag `vX.Y.Z` is pushed. The steps are in [CONTRIBUTING.md](CONTRIBUTING.md#versions-and-releases). Push a tag only when the maintainer asks for a release.
 
 ## Pitfalls
 

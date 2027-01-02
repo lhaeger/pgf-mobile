@@ -12,6 +12,7 @@ Thanks for helping. Bug reports from real phones are as valuable as code. The [R
 | `dist/pgf-mobile.user.js` | The result. People install this file, so it is part of the repository |
 | `screenshots/` | Pictures for the README |
 | `CHANGELOG.md` | What changed in each version, written for the people who use the script |
+| `.github/workflows/release.yml` | Publishes a GitHub release when a version tag is pushed |
 
 There are no dependencies. The build needs a shell and `python3`.
 
@@ -49,9 +50,23 @@ The forum runs a modified phpBB2. Phones get the light template, chosen by brows
 
 To see the layout in a desktop browser, use the responsive design mode of its developer tools with a phone profile, then reload the page. Setting `window.PGFM_FORCE = true` before the script runs forces the layout at any size.
 
-### Versions
+### Versions and releases
 
-Script managers only offer an update when the version number goes up. It is set as `@version` in `build.sh`. Raise it when a change should reach the people who installed the script.
+Script managers only offer an update when the version number goes up. It is set as `@version` in `build.sh`. Raise it when a change should reach the people who installed the script. They get it as soon as it is on `main`.
+
+The number may go up several times on `development`. Only the one that is released gets a section in the changelog.
+
+Releases are made by the maintainer:
+
+1. In `CHANGELOG.md`, rename `[Unreleased]` to the current `@version` with today's date, add a new empty `[Unreleased]` above it, and update the links at the end of the file.
+2. Commit this as `Release X.Y.Z` and bring it to `main`.
+3. Tag that commit and push the tag:
+
+   ```sh
+   git tag -a vX.Y.Z -m "PGF mobile X.Y.Z" && git push origin vX.Y.Z
+   ```
+
+The tag publishes a GitHub release with the changelog section as its notes. This fails if the commit is not on `main`, the tag does not match `@version`, `dist/` is not up to date, or the changelog has no entries for the version.
 
 ## Check before you open a pull request
 

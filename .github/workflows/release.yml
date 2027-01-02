@@ -1,0 +1,91 @@
+# Release: pushing a version tag (e.g. v0.5.4) publishes a GitHub Release. Its notes are the version's
+# section of CHANGELOG.md plus a short paragraph on how to install the script.
+#
+# The tag does not set the version. People install dist/pgf-mobile.user.js straight from main, so the
+# version is already in the tagged commit, and script managers offer the update once main is pushed.
+# This workflow only checks that the tag fits the commit, then publishes the release page.
+#
+# To cut a release, see "Versions and releases" in CONTRIBUTING.md.
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'      # v0.5.4
+
+run-name: Release ${{ github.ref_name }}
+
+permissions: {}
+
+env:
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  release:
+    name: Check & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write            # create the GitHub Release
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, so the next step can tell whether the tagged commit is on main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check that the tagged commit is on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main. Bring the commit to main before you tag it."
+            exit 1
+          fi
+
+      - name: Check that the tag matches the script version
+        run: |
+          version="$(awk '$2 == "@version" { print $3; exit }' dist/pgf-mobile.user.js)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG, but @version in dist/pgf-mobile.user.js is '$version'."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Check that dist matches src
+        run: |
+          ./build.sh
+          if ! git diff --exit-code -- dist; then
+            echo "::error::dist/ is not up to date. Run ./build.sh and commit the result."
+            exit 1
+          fi
+
+      - name: Check the script syntax
+        run: node --check dist/pgf-mobile.user.js
+
+      # Links are absolute, since a relative link in a release body does not resolve against the repository.
+      - name: Write the release notes
+        run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[^]]*\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no entries for $VERSION."
+            exit 1
+          fi
+          repo="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}"
+          script="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/dist/pgf-mobile.user.js"
+          cat >> release-notes.md <<NOTES
+          ### Install or update
+
+          Follow the [setup steps](${repo}#readme), or open the [script link](${script}) again if you already have the script.
+          NOTES
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" --verify-tag --title "PGF mobile $VERSION" \
+            --notes-file release-notes.md
