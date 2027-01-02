@@ -110,7 +110,7 @@ Just use the forum as usual. These things have not been tried for real yet, so r
 - everything on Android, and on real phones in general
 - sending a reply, a new topic or a private message
 - adding a picture or another attachment
-- giving karma (**careful:** the plus and minus buttons seem to count with a single tap, without asking first)
+- giving karma: tap **Karma** below a post (**careful:** the plus and minus buttons that appear seem to count with a single tap, without asking first)
 
 For your first reply, copy your text before you tap **Submit**, just in case.
 

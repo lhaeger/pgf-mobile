@@ -620,7 +620,7 @@
     const source = el('div', 'pgfm-meta');
     source.append(...nodes);
     const foot = el('div', 'pgfm-post-foot');
-    const karma = el('div', 'pgfm-karma');
+    const votes = [];
     linksIn(source).forEach(a => {
       const href = hrefOf(a);
       if (/mode=quote/.test(href)) foot.prepend(toButton(a, 'Quote'));
@@ -628,19 +628,32 @@
       else if (href === '#top') foot.append(toButton(a, 'Top'));
       else if (/mode=editpost/.test(href)) foot.append(toButton(a, 'Edit'));
       else if (/mode=delete/.test(href)) foot.append(toButton(a, 'Delete'));
-      else if (/karmapost\.php/.test(href)) karma.append(toKarmaButton(a));
+      else if (/karmapost\.php/.test(href)) votes.push(toKarmaButton(a));
       else foot.append(toButton(a));
     });
-    if (karmaTotal || karma.childElementCount) {
-      karma.prepend(el('span', null, karmaTotal ? `Karma ${karmaTotal}` : 'Karma'));
-      foot.append(karma);
-    }
+    const karmaLabel = karmaTotal ? `Karma ${karmaTotal}` : 'Karma';
+    if (votes.length) foot.append(...drawKarmaVotes(karmaLabel, votes));
+    else if (karmaTotal) foot.append(el('span', 'pgfm-karma', karmaLabel));
     source.hidden = !clean(source.textContent).replace(/\[ ?Give a post karma or ?\]/, '');
     foot.append(source); // text between the buttons stays visible
     return foot;
   }
 
-  /** One tap gives karma, so these buttons stand apart from the others. */
+  /** One tap gives karma, and a thumb that scrolls easily hits the buttons. So they only show on request. */
+  function drawKarmaVotes(label, votes) {
+    const row = el('div', 'pgfm-votes');
+    row.hidden = true;
+    row.append(el('span', null, 'Give karma'), ...votes);
+    const toggle = el('button', 'pgfm-btn pgfm-karma', label);
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => {
+      row.hidden = !row.hidden;
+      toggle.setAttribute('aria-expanded', String(!row.hidden));
+    });
+    return [toggle, row];
+  }
+
   function toKarmaButton(a) {
     const positive = /x=applaud/.test(hrefOf(a));
     const button = toButton(a, positive ? '+' : '−');

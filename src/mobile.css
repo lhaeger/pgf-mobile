@@ -413,16 +413,23 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
 
 .pgfm .pgfm-post-foot > .pgfm-meta:first-child { margin-left: 10px; }
 
-.pgfm .pgfm-karma {
+.pgfm .pgfm-karma { align-self: center; margin-left: auto; }
+.pgfm span.pgfm-karma { color: var(--muted); font-size: 14px; }
+.pgfm .pgfm-post-foot button.pgfm-karma { margin-right: -10px; }
+
+/* Always a line of its own, so the buttons never appear under the finger that opened them. */
+.pgfm .pgfm-votes {
   display: flex;
+  flex-basis: 100%;
+  order: 1;
   align-items: center;
-  gap: 4px;
-  margin-left: auto;
+  justify-content: flex-end;
+  gap: 8px;
   color: var(--muted);
   font-size: 14px;
 }
 
-.pgfm .pgfm-karma .pgfm-btn.pgfm-btn { margin: 0; border-color: var(--line); font-size: 20px; }
+.pgfm .pgfm-votes .pgfm-btn.pgfm-btn { min-width: 56px; margin: 0; border-color: var(--line); font-size: 20px; }
 
 /* ---------- writing posts and messages ---------- */
 
