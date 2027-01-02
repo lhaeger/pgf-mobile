@@ -1493,7 +1493,7 @@
         const { facts } = sections[sections.length - 1];
         row.querySelectorAll(':scope > td[bgcolor="#E9EDF5"]').forEach(label => facts.push([label, label.nextElementSibling]));
         const photo = row.querySelector('a[href*="PilotPhoto"]');
-        if (photo) facts.push([el('span', null, 'Photo'), photo.parentElement, photo]);
+        if (photo) facts.unshift([el('span', null, 'Photo'), photo.parentElement, photo]); // not between the names
       }
     });
     return sections.flatMap(({ title, facts }) => {
