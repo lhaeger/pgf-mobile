@@ -20,11 +20,10 @@ This is a small script that runs in **your** browser and rearranges the pages th
 |---|---|---|
 | iPhone, iPad | Safari | ✅ Yes |
 | iPhone, iPad | Orion, Gear, Tweed | ❔ May work, not tested |
-| iPhone, iPad | Firefox, Chrome, Edge and others | ❌ No, please use Safari |
-| Android | Firefox | 🧪 Should work, testers wanted |
-| Android | Edge | 🧪 Should work, testers wanted |
+| iPhone, iPad | Firefox, Chrome, Edge | ❌ No |
+| Android | Firefox, Edge | ✅ Should work, testers wanted |
 | Android | Vivaldi, Cromite, Quetta, Lemur | ❔ May work, not tested |
-| Android | Chrome | ❌ No, please use Firefox or Edge |
+| Android | Chrome | ❌ No |
 
 On an iPad the forum normally sends its desktop pages. The script helps less there: it adds the navigation bar and larger input fields, but the text stays small.
 
@@ -33,9 +32,9 @@ You need two things: a free helper app or add-on that can run scripts, and the s
 ## Set it up on iPhone or iPad
 
 1. Install the free app [Userscripts](https://apps.apple.com/us/app/userscripts/id1463298887) from the App Store and open it once.
-2. Open the iPhone **Settings**, then **Apps** > **Safari** > **Extensions**, and turn on **Userscripts**. On older iOS versions, Safari is directly in the Settings list.
+2. Open the iPhone **Settings**, then **Apps** > **Safari** > **Extensions**, and turn on **Userscripts** (on older iOS versions, Safari is directly in the Settings list).
 3. Open this link **in Safari**: [**pgf-mobile.user.js**](https://raw.githubusercontent.com/lhaeger/pgf-mobile/main/dist/pgf-mobile.user.js). You will see a page full of code. That is correct.
-4. Tap the page menu button in the address bar (on the iPad: the puzzle icon) and choose **Userscripts**. If Safari asks for permission, allow it for one day.
+4. Tap the page menu button in the address bar (on the iPad: the puzzle icon) and choose **Userscripts**. If Safari asks for permission, allow it (always, or for one day only).
 5. Userscripts offers to install the script. Tap the **Install** button at the bottom of its window. The button can be cut off at the lower edge, so scroll down or pull the window up. **Careful:** the blue check mark at the top only closes the window, it does not install anything.
 6. Open [paraglidingforum.com](https://www.paraglidingforum.com) in Safari. Tap the page menu button again, choose **Userscripts** and select **Always Allow** for this website.
 7. Reload the page.
@@ -127,7 +126,7 @@ For your first reply, copy your text before you tap **Submit**, just in case.
 
 ## Is it safe?
 
-- The script only runs on paraglidingforum.com. It does not touch Leonardo or the photo gallery.
+- The script only runs on paraglidingforum.com. It does not touch Leonardo or the photo gallery or any other website.
 - It collects nothing and sends nothing to anyone. Posting and logging in still go straight from your browser to the forum.
 - Like any script of this kind, it could in theory read what you see and type on the forum. So only install it from this page. The [complete source code](src/) is here for anyone to check.
 - Your script app may look for new versions here on GitHub.
