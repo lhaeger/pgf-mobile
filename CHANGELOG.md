@@ -9,11 +9,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Topics can show the karma totals of members and posts. Turn on **Show karma totals** at the end of the **Menu**. It is off at first, because the pages take longer to load. The setting only applies to this browser and does not change the style in your account.
+- Topics can show the karma total of each post. Turn on **Show karma totals** at the end of the **Menu**. It is off at first, because the pages take longer to load. The setting only applies to this browser and does not change the style in your account.
 
 ### Fixed
 
 - Signed-in members whose phone already gets a desktop style see the karma total of each post too. Before, only guests saw it.
+- The preview box of a member no longer appears at the edge of the screen when you come back from a profile.
 
 ## [0.5.4] - 2027-01-02
 

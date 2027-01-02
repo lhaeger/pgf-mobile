@@ -330,15 +330,6 @@ html.pgfm-light .pgfm-category a.cattitle:is(:link, :visited) {
 .pgfm .pgfm-date,
 .pgfm .pgfm-date span { color: var(--muted); font-size: 13px; }
 
-.pgfm .pgfm-author-karma {
-  flex-basis: 100%;
-  margin-top: -8px;
-  padding-bottom: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  pointer-events: none; /* it overlaps the tap area of the name */
-}
-
 .pgfm .pgfm-subject { margin-top: 10px; font-weight: 650; }
 
 .pgfm .pgfm-body { margin: 10px 0 4px; }

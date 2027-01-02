@@ -69,6 +69,7 @@
   attempt('version', showVersion);
   attempt('karma setting', renewKarmaTotals);
   attempt('scroll', scrollToHash);
+  attempt('member preview', stopMemberPreview);
 
   function buildPage(builders) {
     if (builders[page]) attempt(page, builders[page]);
@@ -594,7 +595,7 @@
     }, topicTitle);
   }
 
-  function drawPostHead({ author, name, isStarter, karma, permalink, anchor, date, subject }, topicTitle) {
+  function drawPostHead({ author, name, isStarter, permalink, anchor, date, subject }, topicTitle) {
     const head = el('div', 'pgfm-post-head');
     if (author) author.classList.add('pgfm-author');
     head.append(author || el('span', 'pgfm-author', name || 'Guest'));
@@ -604,7 +605,6 @@
       permalink.classList.add('pgfm-date');
       head.append(permalink);
     }
-    if (karma) head.append(el('span', 'pgfm-author-karma', `Karma ${karma}`));
     const layout = anchor ? [anchor, head] : [head];
     const own = (subject || '').replace(/^(RE:\s*)+/i, '');
     if (own && own.toLowerCase() !== topicTitle.toLowerCase()) layout.push(el('div', 'pgfm-subject', own));
@@ -839,7 +839,6 @@
       author: linksIn(name).find(a => /mode=viewprofile/.test(hrefOf(a))),
       name: clean(name.textContent),
       isStarter: /Topic Starter/.test(who.textContent),
-      karma: readKarma(who),
       permalink: linksIn(top).find(a => hasIcon(a, 'icon_minipost')),
       anchor: name.querySelector('a[name]'),
       date: date && date[1],
@@ -1604,6 +1603,16 @@
       if (event.target === dialog) dialog.close(); // tap outside the sheet
     });
     return dialog;
+  }
+
+  /**
+   * The forum opens a preview box half a second after the pointer reaches a member's name. A tap
+   * triggers this too, and the box then shows up when you come back from the profile.
+   */
+  function stopMemberPreview() {
+    document.addEventListener('mouseover', event => {
+      if (event.target.closest('a.betterTip')) event.stopImmediatePropagation();
+    }, true);
   }
 
   // ---------- karma totals ----------
